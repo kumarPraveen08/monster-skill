@@ -8,6 +8,7 @@ import { retro3d } from './RetroWorld.jsx';
 import { voxel } from './Voxel.jsx';
 import { toon3d } from './Toon.jsx';
 import { exploded } from './Exploded.jsx';
+import { mapRoute } from './MapRoute.jsx';
 
 // Families hold the code a group of styles shares. Styles are data on top.
 export const FAMILIES = {
@@ -21,6 +22,7 @@ export const FAMILIES = {
   voxel,
   'toon-3d': toon3d,
   exploded,
+  'map-route': mapRoute,
 };
 
 export const DefaultCharacter = StickFigureLayer;

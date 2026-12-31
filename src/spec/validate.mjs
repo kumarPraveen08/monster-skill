@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
+import { resolvePlaces } from './places.mjs';
 import { REPO_ROOT } from '../lib/paths.mjs';
 import { readCatalog } from '../styles/catalog.mjs';
 
@@ -129,7 +130,6 @@ function logicErrors(spec, { baseDir } = {}) {
       }
       if (layer.start != null && layer.end != null && layer.end <= layer.start) errors.push(format(spec, `${lp}/end`, `must be after "start" (${layer.start}s)`));
       if (dur != null && layer.start != null && layer.start >= dur) errors.push(format(spec, `${lp}/start`, `is at or after the end of the scene (${dur}s), so the layer never shows`));
-      if (['map', 'character'].includes(layer.type)) warnings.push(format(spec, lp, `${layer.type} layers are not rendered yet; they arrive with the styles that use them`).message);
       if (baseDir) {
         for (const key of ['src', 'csv']) {
           const v = layer[key];
@@ -164,6 +164,9 @@ function logicErrors(spec, { baseDir } = {}) {
     catalog ??= readCatalog();
     if (!catalog.styles.some((s) => s.id === styleIds(spec.defaults.style))) errors.push(format(spec, '/defaults/style', `names a style that doesn't exist: "${spec.defaults.style}". See the list with: monster styles`));
   }
+  const placeCheck = resolvePlaces(spec);
+  errors.push(...placeCheck.errors);
+  warnings.push(...placeCheck.notes);
   const fixed = spec.scenes.reduce((s, sc) => s + (typeof sc.duration === 'number' ? sc.duration : 0), 0);
   if (fixed > V1_MAX_SECONDS) warnings.push(`The video is ${fixed.toFixed(1)}s long; v1 is tested for videos up to ${V1_MAX_SECONDS}s.`);
   return { errors, warnings };

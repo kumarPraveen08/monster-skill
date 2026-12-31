@@ -11,13 +11,14 @@ import { ShapeLayer } from './layers/ShapeLayer.jsx';
 import { ImageLayer, VideoLayer } from './layers/MediaLayers.jsx';
 import { ChartLayer } from './layers/ChartLayer.jsx';
 import { Model3DLayer } from './layers/Model3DLayer.jsx';
+import { MapLayer } from './layers/MapLayer.jsx';
 import { zoom } from './lib/zoom.jsx';
 import { AudioTracks } from './AudioTracks.jsx';
 import { Captions } from './Captions.jsx';
 import { DefaultCharacter, FAMILIES } from './families/index.js';
 import { applyStyles, sceneDefaults, sceneStyle, styledLayer } from './lib/style.js';
 
-const LAYERS = { text: TextLayer, shape: ShapeLayer, image: ImageLayer, video: VideoLayer, chart: ChartLayer, model3d: Model3DLayer };
+const LAYERS = { text: TextLayer, shape: ShapeLayer, image: ImageLayer, video: VideoLayer, chart: ChartLayer, model3d: Model3DLayer, map: MapLayer };
 
 function presentation(type) {
   switch (type) {

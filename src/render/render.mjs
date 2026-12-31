@@ -9,6 +9,7 @@ import path from 'node:path';
 import { renderFrames, renderMedia, renderStill } from '@remotion/renderer';
 import { layout } from '../lib/paths.mjs';
 import { validateSpec } from '../spec/validate.mjs';
+import { resolvePlaces } from '../spec/places.mjs';
 import { resolveTimeline } from '../../engine/lib/timeline.js';
 import { stageAssets } from './assets.mjs';
 import { composition, getBundle, startBrowser } from './engine.mjs';
@@ -25,7 +26,10 @@ import { applyStyles, sceneStyle } from '../../engine/lib/style.js';
 export function pickGl(spec, { gl, env = process.env, styles = {} } = {}) {
   if (gl) return gl;
   if (env.MONSTER_GL) return env.MONSTER_GL;
-  const has3d = Object.values(styles).some((st) => st.kind !== '2d') || spec.scenes.some((s) => (s.layers ?? []).some((l) => l.type === 'model3d'));
+  const mapView = (l) => l.view ?? (Object.values(styles).find((st) => st.family === 'map-route')?.options?.view ?? '2d');
+  const has3d =
+    Object.values(styles).some((st) => st.kind === '3d') ||
+    spec.scenes.some((s) => (s.layers ?? []).some((l) => l.type === 'model3d' || (l.type === 'map' && mapView(l) === '3d')));
   return has3d ? 'swangle' : 'swiftshader';
 }
 
@@ -128,6 +132,7 @@ export async function renderSpec(inputSpec, options = {}) {
     throw err;
   }
   for (const w of check.warnings) log(`Note: ${w}`);
+  spec = resolvePlaces(spec).spec;
 
   // Styles load on demand from the catalog, checked by hash; they can set transitions, so apply them first.
   const styles = stylesForSpec(spec);
@@ -275,7 +280,7 @@ export async function renderSpec(inputSpec, options = {}) {
 
 /** Render single frames as PNG files (used by tests and the still command). */
 export async function renderFramesTo(inputSpec, { baseDir = process.cwd(), frames, dir, env = process.env, scale = 1, sequence = false, narrationTimings = {}, gl, silent = false }) {
-  let spec = inputSpec;
+  let spec = resolvePlaces(inputSpec).spec;
   const { serveUrl } = await getBundle({ env });
   const styles = stylesForSpec(spec);
   spec = applyStyles(spec, styles);

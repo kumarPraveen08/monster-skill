@@ -34,7 +34,7 @@ Usage: monster <command> [options]
                 monster voices add <name> --provider=kokoro --voice=af_heart --language=en [--sample=me.wav --consent="..."]
 
 Narration, captions (.srt and .vtt) and music with dips under the voice come from the spec's
-"narration" and "audio" fields. Fourteen looks come built in: see styles/ and set "style" in the spec.`;
+"narration" and "audio" fields. Fifteen looks come built in: see styles/ and set "style" in the spec.`;
 
 const { positional, flags } = parseArgs(process.argv.slice(2));
 const [command] = positional;

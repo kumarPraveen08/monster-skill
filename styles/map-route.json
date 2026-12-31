@@ -1,0 +1,46 @@
+{
+  "id": "map-route",
+  "name": "Map Route",
+  "version": "1.0.0",
+  "family": "map-route",
+  "kind": "2d-3d",
+  "license": "Same as monster-skill; map data from Natural Earth (public domain); fonts Inter and Noto Sans Devanagari (OFL-1.1)",
+  "tags": [
+    "map",
+    "route",
+    "travel",
+    "journey",
+    "places",
+    "globe",
+    "geography"
+  ],
+  "mood": "adventurous",
+  "description": "A route between real places draws itself across a flat map or a globe, with pins and names popping in as the line reaches each stop.",
+  "tokens": {
+    "background": "#0b1220",
+    "text": "#f4f6fb",
+    "muted": "#8292ad",
+    "accent": "#ffb000",
+    "font": "Inter",
+    "weight": 800,
+    "speed": 1,
+    "transition": {
+      "type": "fade",
+      "duration": 0.5
+    },
+    "entrance": "rise",
+    "map": {
+      "water": "#0b1220",
+      "land": "#1f2e45",
+      "border": "#3b5274",
+      "grid": "#131e33",
+      "route": "#ffb000",
+      "pin": "#ffffff",
+      "text": "#f4f6fb",
+      "space": "#04060b"
+    }
+  },
+  "options": {
+    "view": "2d"
+  }
+}

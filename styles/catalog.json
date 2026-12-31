@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 14,
+  "count": 15,
   "styles": [
     {
       "id": "big-number-graph",
@@ -217,6 +217,34 @@
       "extends": null,
       "description": "Early-console 3D: low-poly hills and a spinning gem, rendered small with chunky pixels, fog and an orbiting camera.",
       "sha256": "f03bdeecf26f15a81bf8c82a24f0af0bbc2af2cfa4a73fe2aeed701e03fe957f"
+    },
+    {
+      "id": "map-route",
+      "name": "Map Route",
+      "family": "map-route",
+      "kind": "2d-3d",
+      "lane": "full-web",
+      "tags": [
+        "map",
+        "route",
+        "travel",
+        "journey",
+        "places",
+        "globe",
+        "geography"
+      ],
+      "mood": "adventurous",
+      "aspects": [
+        "9:16",
+        "16:9",
+        "1:1",
+        "4:5"
+      ],
+      "license": "Same as monster-skill; map data from Natural Earth (public domain); fonts Inter and Noto Sans Devanagari (OFL-1.1)",
+      "version": "1.0.0",
+      "extends": null,
+      "description": "A route between real places draws itself across a flat map or a globe, with pins and names popping in as the line reaches each stop.",
+      "sha256": "856e3b306b4689769d1ccfdae4ae035302d53d4d87912577cb0e4a2d5e5b3d0a"
     },
     {
       "id": "minimal-line-motion",

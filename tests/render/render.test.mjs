@@ -7,7 +7,7 @@ import test from 'node:test';
 import { REPO_ROOT } from '../../src/lib/paths.mjs';
 import { renderSpec, renderFramesTo } from '../../src/render/render.mjs';
 import { loadSpecFile } from '../../src/spec/validate.mjs';
-import { browserMissing, cutSpec, frameDifference, frameHashes, pngSize, probe, videoFrames } from './helpers.mjs';
+import { browserMissing, cutSpec, decodePng, frameDifference, frameHashes, pngSize, probe, videoFrames } from './helpers.mjs';
 
 // 2D frames must match exactly. 3D runs on a software GPU (SwiftShader) whose threads can
 // change a few pixels by a level or two from run to run, so 3D frames must match closely.
@@ -143,4 +143,25 @@ test('a 30 second video gives a draft and a strip of key frames quickly', { skip
   assert.ok(fs.existsSync(res.strip));
   assert.equal(res.keyFrames.length, 11);
   assert.ok(seconds < 90, `draft took ${seconds.toFixed(1)} s`);
+});
+
+test('a route between real places draws itself on a flat map and on a globe, with attribution', { skip }, async () => {
+  const dir = tmp();
+  const spec = loadSpecFile(path.join(EXAMPLES, 'map-route.json'));
+  // Early and late in each scene: the route grows, so later frames differ from earlier ones.
+  const files = await renderFramesTo(spec, { frames: [20, 110, 135, 220], dir, scale: 0.5 });
+  const [flatEarly, flatLate, globeEarly, globeLate] = files;
+  for (const [a, b] of [[flatEarly, flatLate], [globeEarly, globeLate]]) assert.ok(frameDifference(a, b).mean > 1, 'the route should move between frames');
+  // The attribution is light text near the bottom right, where the dark map has no light pixels of its own.
+  for (const file of [flatLate, globeLate]) {
+    const img = decodePng(file);
+    let light = 0;
+    for (let y = Math.floor(img.height * 0.7); y < img.height; y++) {
+      for (let x = Math.floor(img.width * 0.5); x < img.width; x++) {
+        const i = (y * img.width + x) * img.channels;
+        if (img.data[i] > 130 && img.data[i + 1] > 130 && img.data[i + 2] > 130) light++;
+      }
+    }
+    assert.ok(light > 20, `${path.basename(file)}: no attribution text found`);
+  }
 });

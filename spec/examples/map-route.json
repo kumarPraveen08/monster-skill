@@ -1,0 +1,6 @@
+{ "version": 1, "title": "Golden triangle", "canvas": { "aspect": "9:16", "fps": 30, "safeArea": "shorts" },
+  "defaults": { "style": "map-route" },
+  "scenes": [
+    { "id": "flat", "duration": 4, "layers": [ { "type": "map", "route": [ { "name": "Delhi", "country": "India" }, { "name": "Agra" }, { "name": "Jaipur" } ] }, { "type": "text", "text": "Three cities, one trip", "y": 0.12, "size": 0.06 } ] },
+    { "id": "globe", "duration": 4, "layers": [ { "type": "map", "view": "3d", "route": [ { "name": "Mumbai" }, { "name": "Dubai" }, { "name": "London", "country": "United Kingdom" } ] }, { "type": "text", "text": "Mumbai to London", "y": 0.12, "size": 0.06 } ] }
+  ] }

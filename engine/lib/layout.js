@@ -5,7 +5,7 @@ const ANCHORS = {
   right: [1, 0.5], 'bottom-left': [0, 1], bottom: [0.5, 1], 'bottom-right': [1, 1],
 };
 // Full-bleed media and 3D fill the frame; everything else stays inside the safe area.
-const FULL_FRAME_BY_DEFAULT = new Set(['image', 'video', 'model3d']);
+const FULL_FRAME_BY_DEFAULT = new Set(['image', 'video', 'model3d', 'map']);
 
 export function areaFor(layer, frame) {
   const useSafe = layer.safeArea ?? !FULL_FRAME_BY_DEFAULT.has(layer.type);

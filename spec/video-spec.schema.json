@@ -854,10 +854,7 @@
           "minItems": 2,
           "items": {
             "type": "object",
-            "required": [
-              "lat",
-              "lon"
-            ],
+            "required": [],
             "properties": {
               "name": {
                 "type": "string"
@@ -871,16 +868,36 @@
                 "type": "number",
                 "minimum": -180,
                 "maximum": 180
+              },
+              "country": {
+                "type": "string",
+                "description": "Country of a named place, to pick between places with the same name"
               }
             },
-            "additionalProperties": false
-          }
+            "additionalProperties": false,
+            "anyOf": [
+              {
+                "required": [
+                  "name"
+                ]
+              },
+              {
+                "required": [
+                  "lat",
+                  "lon"
+                ]
+              }
+            ],
+            "description": "A stop: a city name (looked up in the bundled Natural Earth places) or exact lat and lon"
+          },
+          "maxItems": 12
         },
         "view": {
           "enum": [
             "2d",
             "3d"
-          ]
+          ],
+          "description": "2d draws a flat map; 3d draws a globe. A map-route style sets the default."
         },
         "id": true,
         "x": true,
