@@ -2,7 +2,7 @@
 
 A Claude Code skill that turns a plain request into a finished video in many styles, with voice and captions.
 
-> Status: milestone 1 (foundations). Install, `doctor` and `uninstall` work. Rendering, voices and the 15 styles come in the next milestones.
+> Status: milestone 2 (spec and engine). Install, `doctor`, `uninstall`, and rendering a video spec to MP4, WebM or GIF work. Voices, captions and the 15 styles come in the next milestones.
 
 ## Install
 
@@ -34,9 +34,15 @@ All its files go in `~/.monster-skill` (set `MONSTER_HOME` to change it). It cha
 ## Commands
 
 ```sh
+node bin/monster.mjs validate spec/examples/hello-minimal.json   # check a spec; problems are named by scene and field
+node bin/monster.mjs preview spec/examples/hello-minimal.json    # low-res draft plus a strip of key frames, in seconds
+node bin/monster.mjs render spec/examples/hello-minimal.json --format=mp4,webm,gif
+node bin/monster.mjs still spec/examples/hello-minimal.json --frame=0,45
 node bin/monster.mjs doctor       # checks Node, uv, Python, FFmpeg, fonts, the browser and its libraries, and the skill link
 node bin/monster.mjs uninstall    # lists what it added, asks, then removes it
 ```
+
+The spec format is described in [spec/README.md](spec/README.md). Each render also writes a cover image. Scenes are cached by content, so after an edit only the changed scenes render again, and scenes render in parallel across CPU cores.
 
 `doctor` prints the exact fix for each failed check. If you move the repo folder, run `install` again from the new place and it relinks the skill.
 
@@ -48,6 +54,9 @@ node bin/monster.mjs uninstall    # lists what it added, asks, then removes it
 | `src/` | Installer, doctor, uninstall and shared helpers |
 | `install/manifest.json` | Every download outside npm and uv, pinned with SHA-256 |
 | `audio/` | Python project for voices and word timings (locked with uv) |
+| `engine/` | The Remotion composition: layers, animations, transitions, 3D |
+| `spec/` | The video spec schema, its docs and sample specs |
+| `src/render/` | Scene cache, parallel rendering and FFmpeg output |
 | `skills/video/` | The Claude Code skill |
 | `tests/` | Node tests (`npm test`); Python tests live in `audio/tests` |
 
@@ -57,6 +66,7 @@ node bin/monster.mjs uninstall    # lists what it added, asks, then removes it
 npm ci
 npm run lint
 npm test
+npm run test:render       # real renders; needs `install` first
 cd audio && uv run --frozen ruff check . && uv run --frozen pytest
 ```
 

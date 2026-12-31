@@ -9,9 +9,12 @@ Downloaded at install time (pinned in install/manifest.json)
 - CPython 3.12, Python Software Foundation (via python-build-standalone, installed by uv): PSF-2.0
 
 Node packages (locked in package-lock.json)
-- Remotion 4.0.553 (remotion, @remotion/*): Remotion License. Free for individuals and for companies of up to 3 people; others need a company license (https://www.remotion.dev/license)
+- Remotion 4.0.553 (remotion, @remotion/* including transitions and three): Remotion License. Free for individuals and for companies of up to 3 people; others need a company license (https://www.remotion.dev/license)
 - FFmpeg n7.1, shipped inside @remotion/compositor-*: LGPL-2.1-or-later build as distributed by Remotion
 - React 19: MIT
+- three.js 0.188.0: MIT
+- @react-three/fiber 9.8.2: MIT
+- Ajv 8.21.0: MIT
 - yauzl 3.4.0: MIT
 
 Fonts (locked in package-lock.json, used in rendered videos)
