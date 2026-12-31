@@ -9,6 +9,9 @@ import { loadManifest } from '../lib/manifest.mjs';
 import { layout, REPO_ROOT } from '../lib/paths.mjs';
 import { toolStatus } from '../lib/tools.mjs';
 
+// Slow machines (and software 3D such as the globe) can take a while to load a frame's first render.
+export const RENDER_TIMEOUT = Number(process.env.MONSTER_RENDER_TIMEOUT) || 120000;
+
 export const ENGINE_DIR = path.join(REPO_ROOT, 'engine');
 
 function listFiles(dir) {
@@ -50,7 +53,7 @@ export async function startBrowser({ env = process.env, gl = env.MONSTER_GL || '
   const executable = browserExecutable(env);
   // Text rasterised the same way in every tab and every run, so frames are identical however they are rendered.
   const chromiumOptions = { gl, flags: { 'disable-font-subpixel-positioning': true, 'disable-lcd-text': true, 'disable-gpu-rasterization': true, 'num-raster-threads': '1' } };
-  const browser = await openBrowser('chrome', { browserExecutable: executable, chromiumOptions, logLevel: 'error' });
+  const browser = await openBrowser('chrome', { browserExecutable: executable, chromiumOptions, logLevel: 'error', timeoutInMilliseconds: RENDER_TIMEOUT });
   return { browser, executable, chromiumOptions };
 }
 

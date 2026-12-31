@@ -12,7 +12,7 @@ import { validateSpec } from '../spec/validate.mjs';
 import { resolvePlaces } from '../spec/places.mjs';
 import { resolveTimeline } from '../../engine/lib/timeline.js';
 import { stageAssets } from './assets.mjs';
-import { composition, getBundle, startBrowser } from './engine.mjs';
+import { composition, getBundle, RENDER_TIMEOUT, startBrowser } from './engine.mjs';
 import { runFfmpeg } from './ffmpeg.mjs';
 import { prepareAudio, captionCues, toSrt, toVtt } from '../audio/narrate.mjs';
 import { stylesForSpec } from '../styles/catalog.mjs';
@@ -197,7 +197,7 @@ export async function renderSpec(inputSpec, options = {}) {
         await renderFrames({
           composition: comp, serveUrl, inputProps, outputDir: framesDir, imageFormat: 'png', scale: quality.scale,
           frameRange: [chunk.from, chunk.to - 1], concurrency: 1, puppeteerInstance: laneB, browserExecutable: executable,
-          chromiumOptions, onStart: () => {}, onFrameUpdate: () => {}, logLevel: 'error',
+          chromiumOptions, onStart: () => {}, onFrameUpdate: () => {}, logLevel: 'error', timeoutInMilliseconds: RENDER_TIMEOUT,
         });
         const files = fs.readdirSync(framesDir).filter((f) => f.endsWith('.png')).sort();
         const digits = files[0].match(/(\d+)\.png$/)[1].length;
@@ -230,7 +230,7 @@ export async function renderSpec(inputSpec, options = {}) {
       const wav = `${outBase}.audio.wav`;
       const audioProps = { ...inputProps, silent: false };
       const audioComp = await composition({ serveUrl, inputProps: audioProps, browser, executable, chromiumOptions });
-      await renderMedia({ composition: audioComp, serveUrl, codec: 'wav', inputProps: audioProps, outputLocation: wav, puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, overwrite: true, logLevel: 'error' });
+      await renderMedia({ composition: audioComp, serveUrl, codec: 'wav', inputProps: audioProps, outputLocation: wav, puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, overwrite: true, logLevel: 'error', timeoutInMilliseconds: RENDER_TIMEOUT });
       await runFfmpeg(['-y', '-f', 'concat', '-safe', '0', '-i', list, '-i', wav, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', mp4]);
       await fsp.rm(wav, { force: true });
     }
@@ -247,14 +247,14 @@ export async function renderSpec(inputSpec, options = {}) {
 
     const cover = `${outBase}.cover.jpg`;
     const coverFrame = keyFrames(timeline)[0];
-    await renderStill({ composition: comp, serveUrl, inputProps, frame: coverFrame, output: cover, imageFormat: 'jpeg', jpegQuality: 85, scale: quality.scale, puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, overwrite: true, logLevel: 'error' });
+    await renderStill({ composition: comp, serveUrl, inputProps, frame: coverFrame, output: cover, imageFormat: 'jpeg', jpegQuality: 85, scale: quality.scale, puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, overwrite: true, logLevel: 'error', timeoutInMilliseconds: RENDER_TIMEOUT });
 
     let strip = null;
     if (options.strip ?? draft) {
       strip = `${outBase}.strip.png`;
       const stripProps = { spec: staged, styles, frames: keyFrames(timeline), narrationTimings, captions };
       const stripComp = await composition({ serveUrl, inputProps: stripProps, browser, executable, chromiumOptions, id: 'MonsterStrip' });
-      await renderStill({ composition: stripComp, serveUrl, inputProps: stripProps, frame: 0, output: strip, imageFormat: 'png', puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, overwrite: true, logLevel: 'error' });
+      await renderStill({ composition: stripComp, serveUrl, inputProps: stripProps, frame: 0, output: strip, imageFormat: 'png', puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, overwrite: true, logLevel: 'error', timeoutInMilliseconds: RENDER_TIMEOUT });
     }
 
     return {
@@ -294,13 +294,13 @@ export async function renderFramesTo(inputSpec, { baseDir = process.cwd(), frame
     const comp = await composition({ serveUrl, inputProps, browser, executable, chromiumOptions });
     await fsp.mkdir(dir, { recursive: true });
     if (sequence) {
-      await renderFrames({ composition: comp, serveUrl, inputProps, outputDir: dir, imageFormat: 'png', scale, puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, onStart: () => {}, onFrameUpdate: () => {}, logLevel: 'error', frameRange: frames ? [Math.min(...frames), Math.max(...frames)] : null });
+      await renderFrames({ composition: comp, serveUrl, inputProps, outputDir: dir, imageFormat: 'png', scale, puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, onStart: () => {}, onFrameUpdate: () => {}, logLevel: 'error', timeoutInMilliseconds: RENDER_TIMEOUT, frameRange: frames ? [Math.min(...frames), Math.max(...frames)] : null });
       return fs.readdirSync(dir).filter((f) => f.endsWith('.png')).sort().map((f) => path.join(dir, f));
     }
     const files = [];
     for (const f of frames) {
       const file = path.join(dir, `still-${f}.png`);
-      await renderStill({ composition: comp, serveUrl, inputProps, frame: f, output: file, imageFormat: 'png', scale, puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, overwrite: true, logLevel: 'error' });
+      await renderStill({ composition: comp, serveUrl, inputProps, frame: f, output: file, imageFormat: 'png', scale, puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, overwrite: true, logLevel: 'error', timeoutInMilliseconds: RENDER_TIMEOUT });
       files.push(file);
     }
     return files;
