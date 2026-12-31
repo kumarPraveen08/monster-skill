@@ -48,6 +48,11 @@ jobs:
         run: npm run test:render
         env:
           MONSTER_VOICE_PROVIDER: tone
+      - name: 3D on the graphics card (macOS)
+        if: runner.os == 'macOS'
+        run: node --test --test-name-pattern="graphics card" tests/render/render.test.mjs
+        env:
+          MONSTER_TEST_GPU: "1"
       - name: Render a sample from the command line
         run: node bin/monster.mjs preview spec/examples/hello-minimal.json --out=out/ci/hello.mp4
         env:
