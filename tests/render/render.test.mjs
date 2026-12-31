@@ -14,6 +14,8 @@ import { browserMissing, cutSpec, frameDifference, frameHashes, pngSize, probe, 
 const CLOSE = { mean: 0.25, max: 48 };
 
 const skip = browserMissing();
+// Narrated samples use the offline test voice, so these tests need no voice models.
+process.env.MONSTER_VOICE_PROVIDER ??= 'tone';
 const EXAMPLES = path.join(REPO_ROOT, 'spec', 'examples');
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'monster-render-'));
 

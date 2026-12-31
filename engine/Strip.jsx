@@ -17,7 +17,7 @@ export function stripLayout(spec, frames, narrationTimings) {
 }
 
 // A contact sheet: the video frozen at each key frame, side by side, in one image.
-export const Strip = ({ spec, frames, narrationTimings }) => {
+export const Strip = ({ spec, frames, narrationTimings, captions }) => {
   const { tl, cols, cw, ch } = stripLayout(spec, frames, narrationTimings);
   return (
     <AbsoluteFill style={{ background: '#ffffff' }}>
@@ -35,7 +35,7 @@ export const Strip = ({ spec, frames, narrationTimings }) => {
         >
           <div style={{ width: tl.width, height: tl.height, transform: `scale(${STRIP_SCALE})`, transformOrigin: '0 0', position: 'relative' }}>
             <Freeze frame={f}>
-              <Video spec={spec} narrationTimings={narrationTimings} />
+              <Video spec={spec} narrationTimings={narrationTimings} captions={captions} silent />
             </Freeze>
           </div>
         </div>

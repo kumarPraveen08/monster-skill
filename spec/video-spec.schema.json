@@ -57,6 +57,10 @@
         },
         "captions": {
           "$ref": "#/$defs/captions"
+        },
+        "narrator": {
+          "$ref": "#/$defs/voiceRef",
+          "description": "Who reads scene narration; defaults to the local voice for the video's language"
         }
       }
     },
@@ -242,7 +246,7 @@
           "maxLength": 20000
         },
         "voice": {
-          "type": "string"
+          "$ref": "#/$defs/voiceRef"
         },
         "language": {
           "$ref": "#/$defs/language"
@@ -1045,6 +1049,10 @@
         },
         "notes": {
           "type": "string"
+        },
+        "voice": {
+          "$ref": "#/$defs/voiceRef",
+          "description": "A different narrator for this scene"
         }
       },
       "if": {
@@ -1062,6 +1070,36 @@
           "narration"
         ]
       }
+    },
+    "voiceRef": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "description": "A saved voice from the voice library, by name"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "provider": {
+              "enum": [
+                "kokoro",
+                "indic-parler",
+                "tone",
+                "openai",
+                "elevenlabs"
+              ]
+            },
+            "voice": {
+              "type": "string"
+            },
+            "language": {
+              "$ref": "#/$defs/language"
+            }
+          }
+        }
+      ]
     }
   }
 }
