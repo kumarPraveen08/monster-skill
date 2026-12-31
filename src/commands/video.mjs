@@ -1,5 +1,7 @@
 // validate, render, preview and still: the same steps the skill runs.
+import fs from 'node:fs';
 import path from 'node:path';
+import { starterSpec } from '../spec/starter.mjs';
 import { loadSpecFile, validateSpec } from '../spec/validate.mjs';
 
 function specArg(positional, command) {
@@ -54,4 +56,17 @@ export async function still(positional, flags, { log = console.log } = {}) {
   const files = await renderFramesTo(loadSpecFile(file), { baseDir: path.dirname(file), frames, dir, scale: flags.scale ? Number(flags.scale) : 1 });
   for (const f of files) log(f);
   return files;
+}
+
+/** monster new "text" [--style=id] [--language=hi] [--aspect=9:16] [--out=videos/name.json] */
+export function newSpec(positional, flags, { log = console.log, env = process.env } = {}) {
+  const text = flags.text ?? positional.slice(1).join(' ');
+  const spec = starterSpec(text, { style: flags.style, language: flags.language, aspect: flags.aspect, title: flags.title, env });
+  const slug = spec.title.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 40) || 'video';
+  const out = path.resolve(flags.out ?? path.join('videos', `${slug}.json`));
+  if (fs.existsSync(out) && !flags.force) throw new Error(`${out} already exists. Add --force to replace it, or pick another --out.`);
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, `${JSON.stringify(spec, null, 2)}\n`);
+  log(`Wrote ${out}: ${spec.scenes.length} scene${spec.scenes.length === 1 ? '' : 's'} in ${spec.defaults.style}, ${spec.language === 'hi' ? 'Hindi' : 'English'} narration with captions.`);
+  return out;
 }

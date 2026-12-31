@@ -25,8 +25,8 @@ Voices are local. Kokoro speaks English and Hindi (about 860 MB with its package
 
 ## Steps
 
-1. Read `<repo>/spec/README.md` for the format, and copy the closest file in `<repo>/spec/examples/` as a start.
-2. Write the spec next to where the user wants the video (default: `./videos/<name>.json`). Choose the aspect from the platform: 9:16 for reels and shorts, 16:9 for YouTube, 1:1 or 4:5 for feeds. Keep text short and large.
+1. Read `<repo>/spec/README.md` for the format. For a quick start, `monster new "<the user's sentence or script>" [--style=<id>] [--aspect=16:9] [--language=hi]` writes a narrated, captioned starter spec in the best-matching style; or copy the closest file in `<repo>/spec/examples/`.
+2. Write the spec next to where the user wants the video (default: `./videos/<name>.json`). Turn a topic into a short script first (about 2 to 3 words a second, up to 60 seconds), then give each scene real visuals: charts for numbers, a map for places, characters for steps. Choose the aspect from the platform: 9:16 for reels and shorts, 16:9 for YouTube, 1:1 or 4:5 for feeds. Keep text short and large.
 3. `monster validate <spec>`. Fix every problem it names, then validate again.
    For narration, give each scene `"narration"` and `"duration": "fit-to-narration"`; turn on `audio.captions` for captions. Ask for the user's own music file rather than downloading one.
 4. `monster preview <spec>`. It prints a strip of key frames (a PNG). Look at the strip, fix anything that reads badly (overlaps, text off screen, empty frames), and preview again.

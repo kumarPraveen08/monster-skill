@@ -106,13 +106,18 @@ export function readCatalog(env = process.env) {
 }
 
 /** Search the catalog by words against id, name, tags, mood, family and description. No style file is loaded. */
+const STOP = new Set('a an and are as at be but by did do does for from has have how in into is it its know make makes of on or so that the their them then there they this to was we what when why will with you your'.split(' '));
+
+/** Search the catalog by words against id, name, tags, mood, family and description. No style file is loaded. */
 export function searchStyles(query = '', catalog = readCatalog()) {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = query.toLowerCase().split(/[^\p{L}\p{M}\p{N}-]+/u).filter((w) => w.length > 2 && !STOP.has(w));
   const score = (s) => {
-    const hay = [s.id, s.name, s.family, s.mood ?? '', s.description, ...s.tags].join(' ').toLowerCase();
-    return words.reduce((n, w) => n + (s.tags.includes(w) ? 3 : 0) + (hay.includes(w) ? 1 : 0), 0);
+    const hay = new Set([s.id, s.name, s.family, s.mood ?? '', s.description, ...s.tags].join(' ').toLowerCase().split(/[^\p{L}\p{N}]+/u));
+    // A tag is the strongest match; a whole word anywhere else counts too, and so does a plural.
+    return words.reduce((n, w) => n + (s.tags.includes(w) ? 3 : 0) + (hay.has(w) || hay.has(w.replace(/s$/, '')) ? 1 : 0), 0);
   };
-  if (!words.length) return catalog.styles;
+  if (!query.trim()) return catalog.styles;
+  if (!words.length) return [];
   return catalog.styles.map((s) => [score(s), s]).filter(([n]) => n > 0).sort((a, b) => b[0] - a[0]).map(([, s]) => s);
 }
 
