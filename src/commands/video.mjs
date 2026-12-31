@@ -33,6 +33,7 @@ export async function render(positional, flags, { log = console.log, preview = f
     strip: preview || Boolean(flags.strip),
     workers: flags.workers ? Number(flags.workers) : undefined,
     gl: flags.gl,
+    silent: Boolean(flags.silent),
     log: flags.json ? () => {} : log,
   });
   if (flags.json) log(JSON.stringify(res, null, 2));

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "title": "Start running (Hindi)",
+  "language": "hi",
+  "canvas": { "aspect": "9:16", "fps": 30, "background": "#0b0b0f", "safeArea": "reels" },
+  "defaults": { "color": "#f5f5f5", "transition": { "type": "fade", "duration": 0.4 } },
+  "audio": { "captions": { "mode": "word", "position": "bottom" } },
+  "scenes": [
+    {
+      "id": "walk",
+      "duration": "fit-to-narration",
+      "narration": "पहले, रोज़ दस मिनट चलिए।",
+      "layers": [
+        { "id": "num", "type": "text", "text": "1", "y": 0.3, "size": 0.25, "weight": 800, "color": "#7dd3fc", "animations": [{ "preset": "pop" }] },
+        { "id": "label", "type": "text", "text": "चलना", "y": 0.48, "size": 0.09, "weight": 700, "animations": [{ "preset": "rise", "start": 0.2 }] }
+      ]
+    },
+    {
+      "id": "run",
+      "duration": "fit-to-narration",
+      "narration": "फिर एक मिनट दौड़िए, और फिर चलिए।",
+      "layers": [
+        { "id": "num", "type": "text", "text": "2", "y": 0.3, "size": 0.25, "weight": 800, "color": "#f472b6", "animations": [{ "preset": "pop" }] },
+        { "id": "label", "type": "text", "text": "दौड़ना", "y": 0.48, "size": 0.09, "weight": 700, "animations": [{ "preset": "rise", "start": 0.2 }] }
+      ]
+    }
+  ]
+}

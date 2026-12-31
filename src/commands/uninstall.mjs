@@ -19,6 +19,7 @@ export function plan(env = process.env) {
     ['managed Python', dirs.python],
     ['Python packages', dirs.venv],
     ['voice models', dirs.models],
+    ['saved voices', `${dirs.home}/voices`],
     ['render and download caches', dirs.cache],
     ['partial downloads', dirs.downloads],
     ['install record', dirs.state],

@@ -52,10 +52,15 @@ Either a preset: `fade-in`, `fade-out`, `rise`, `drop`, `pop`, `slide-in-left`, 
 
 Every frame is computed from the time alone, so any frame can render on its own and scenes render in parallel.
 
-## Audio
+## Narration, captions and music
 
-`audio.tracks` and `audio.captions` are in the schema now; voices, music and captions are rendered from milestone 3.
+- Give a scene `"narration": "..."` and `"duration": "fit-to-narration"`, and the scene lasts as long as its voice line (plus a short lead-in and pause).
+- `audio.narrator` picks the voice for the whole video: a saved voice name (`monster voices add ...`) or `{ "provider": "kokoro", "voice": "af_heart" }`. A scene can override it with `voice`. Without one, English uses Kokoro and Hindi uses Indic Parler-TTS, both local.
+- `audio.captions` turns on word-by-word captions (`mode`: `word`, `phrase` or `line`; `position`: `bottom`, `middle` or `top`) inside the safe area. `.srt` and `.vtt` files are written next to the video.
+- `audio.tracks` adds music (`kind: "music"`, dips under the voice unless `duckUnderVoice: false`), sound effects (`kind: "sfx"`) or recorded voice files. A track starts at `start` seconds, or when the scene named in `scene` starts.
+
+For previews and tests, `MONSTER_VOICE_PROVIDER=tone` uses an offline stand-in voice (a soft tone per word) with exact word timings.
 
 ## Examples
 
-See [`examples/`](examples/): a 9:16 explainer, a 16:9 chart story and a 1:1 low-poly 3D clip.
+See [`examples/`](examples/): a 9:16 explainer, a 16:9 chart story, a 1:1 low-poly 3D clip and a narrated Hindi clip with captions.

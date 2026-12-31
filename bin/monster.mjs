@@ -4,6 +4,7 @@ import { doctor } from '../src/commands/doctor.mjs';
 import { uninstall } from '../src/commands/uninstall.mjs';
 import { parseArgs } from '../src/lib/ui.mjs';
 import { render, still, validate } from '../src/commands/video.mjs';
+import { voices } from '../src/commands/voices.mjs';
 
 const HELP = `monster: make videos in many styles from one spec
 
@@ -23,11 +24,16 @@ Usage: monster <command> [options]
   preview     Fast low-res draft plus a strip of key frames
                 monster preview spec.json [--out=file.mp4]
   render      Final video
-                monster render spec.json [--out=file.mp4] [--format=mp4,webm,gif] [--workers=N] [--gl=angle]
+                monster render spec.json [--out=file.mp4] [--format=mp4,webm,gif] [--workers=N] [--gl=angle] [--silent]
   still       Single frames as PNG
                 monster still spec.json --frame=0,45 [--scale=0.5]
 
-Coming next: voices and captions, styles.`;
+  voices      The voice library
+                monster voices list | providers
+                monster voices add <name> --provider=kokoro --voice=af_heart --language=en [--sample=me.wav --consent="..."]
+
+Narration, captions (.srt and .vtt) and music with dips under the voice come from the spec's
+"narration" and "audio" fields. Coming next: the styles.`;
 
 const { positional, flags } = parseArgs(process.argv.slice(2));
 const [command] = positional;
@@ -55,6 +61,9 @@ try {
       break;
     case 'preview':
       await render(positional, flags, { preview: true });
+      break;
+    case 'voices':
+      voices(positional, flags);
       break;
     case 'still':
       await still(positional, flags);
