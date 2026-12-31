@@ -3,6 +3,7 @@ import { install } from '../src/commands/install.mjs';
 import { doctor } from '../src/commands/doctor.mjs';
 import { uninstall } from '../src/commands/uninstall.mjs';
 import { parseArgs } from '../src/lib/ui.mjs';
+import { render, still, validate } from '../src/commands/video.mjs';
 
 const HELP = `monster: make videos in many styles from one spec
 
@@ -17,7 +18,16 @@ Usage: monster <command> [options]
   uninstall   List what monster-skill added, then remove it
                 --yes           don't ask before removing
 
-Coming next: render, preview, styles.`;
+  validate    Check a spec and explain any problems
+                monster validate spec.json [--json]
+  preview     Fast low-res draft plus a strip of key frames
+                monster preview spec.json [--out=file.mp4]
+  render      Final video
+                monster render spec.json [--out=file.mp4] [--format=mp4,webm,gif] [--workers=N] [--gl=angle]
+  still       Single frames as PNG
+                monster still spec.json --frame=0,45 [--scale=0.5]
+
+Coming next: voices and captions, styles.`;
 
 const { positional, flags } = parseArgs(process.argv.slice(2));
 const [command] = positional;
@@ -37,6 +47,18 @@ try {
       process.exitCode = res.left.length && res.removed.length ? 1 : 0;
       break;
     }
+    case 'validate':
+      process.exitCode = validate(positional, flags).ok ? 0 : 1;
+      break;
+    case 'render':
+      await render(positional, flags);
+      break;
+    case 'preview':
+      await render(positional, flags, { preview: true });
+      break;
+    case 'still':
+      await still(positional, flags);
+      break;
     case undefined:
     case 'help':
     case '--help':
