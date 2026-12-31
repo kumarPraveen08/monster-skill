@@ -17,7 +17,8 @@ Voices are local. Kokoro speaks English and Hindi (about 860 MB with its package
 
 ## Styles and brand
 
-- `monster styles <words>` finds looks by mood or topic (for example `monster styles space explainer`); set `"defaults": { "style": "<id>" }`, or `"style"` on one scene. Only fetch a style's full file (`monster styles show <id>`) when you need its details.
+- `monster styles <words>` finds looks by mood or topic (for example `monster styles space explainer`) and prints each style's family; set `"defaults": { "style": "<id>" }`, or `"style"` on one scene.
+- Before writing scenes, read `families/<family>.md` (next to this file) for each family the video uses, and no others. Only fetch a style's full file (`monster styles show <id>`) when you need its details.
 - For a trip between places use a `map` layer: stops can be city names (`{ "name": "Agra" }`, add `"country"` when two cities share a name) or `lat`/`lon`; `"view": "3d"` draws a globe. The map's data credit stays on screen.
 - A brand kit goes in `"brand"`: a logo file, colours and an optional font file. It sits on top of any style.
 - Custom style from a description or reference images: pick the closest built-in style, then write a style file that `extends` it with new tokens (and options). For images, run `monster styles colors <image>` for the main colours and look at the image yourself for mood and shapes. Name it after the look, never after a real brand, studio, game or creator; don't copy logos, characters or screens. Save it with `monster styles add <file>`, then `monster styles preview <id>` and check the key frames before using it.

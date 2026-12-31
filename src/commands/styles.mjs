@@ -17,7 +17,7 @@ export async function styles(positional, flags, { log = console.log, env = proce
   if (sub === 'list' || sub === 'search') {
     const found = searchStyles(words.join(' '), catalog);
     if (flags.json) log(JSON.stringify(found, null, 2));
-    else for (const s of found) log(`${s.id.padEnd(26)} ${s.kind.padEnd(5)} ${s.source === 'user' ? '(yours) ' : ''}${s.description}`);
+    else for (const s of found) log(`${s.id.padEnd(26)} ${s.family.padEnd(14)} ${s.kind.padEnd(5)} ${s.source === 'user' ? '(yours) ' : ''}${s.description}`);
     return found;
   }
   if (sub === 'show') {
