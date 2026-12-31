@@ -55,7 +55,7 @@ Every frame is computed from the time alone, so any frame can render on its own 
 ## Narration, captions and music
 
 - Give a scene `"narration": "..."` and `"duration": "fit-to-narration"`, and the scene lasts as long as its voice line (plus a short lead-in and pause).
-- `audio.narrator` picks the voice for the whole video: a saved voice name (`monster voices add ...`) or `{ "provider": "kokoro", "voice": "af_heart" }`. A scene can override it with `voice`. Without one, English uses Kokoro and Hindi uses Indic Parler-TTS, both local.
+- `audio.narrator` picks the voice for the whole video: a saved voice name (`monster voices add ...`) or `{ "provider": "kokoro", "voice": "af_heart" }`. A scene can override it with `voice`. Without one, Kokoro voices both English and Hindi, locally. Indic Parler-TTS is an optional Hindi voice: `monster voices install indic-parler` (needs a Hugging Face token).
 - `audio.captions` turns on word-by-word captions (`mode`: `word`, `phrase` or `line`; `position`: `bottom`, `middle` or `top`) inside the safe area. `.srt` and `.vtt` files are written next to the video.
 - `audio.tracks` adds music (`kind: "music"`, dips under the voice unless `duckUnderVoice: false`), sound effects (`kind: "sfx"`) or recorded voice files. A track starts at `start` seconds, or when the scene named in `scene` starts.
 

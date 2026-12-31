@@ -14,6 +14,8 @@ import { Model3DLayer } from './layers/Model3DLayer.jsx';
 import { zoom } from './lib/zoom.jsx';
 import { AudioTracks } from './AudioTracks.jsx';
 import { Captions } from './Captions.jsx';
+import { DefaultCharacter, FAMILIES } from './families/index.js';
+import { applyStyles, sceneDefaults, sceneStyle, styledLayer } from './lib/style.js';
 
 const LAYERS = { text: TextLayer, shape: ShapeLayer, image: ImageLayer, video: VideoLayer, chart: ChartLayer, model3d: Model3DLayer };
 
@@ -29,15 +31,21 @@ function presentation(type) {
   }
 }
 
-const Scene = ({ scene, info, timeline, spec }) => {
+const Scene = ({ scene, info, timeline, spec, styles }) => {
   const frame = useCurrentFrame(); // frame within this scene
   const t = frame / timeline.fps;
-  const defaults = spec.defaults ?? {};
+  const style = sceneStyle(spec, scene, styles);
+  const family = style ? FAMILIES[style.family] : null;
+  const defaults = style ? sceneDefaults(spec, style) : spec.defaults ?? {};
   const layout = { width: timeline.width, height: timeline.height, safe: timeline.safe, fps: timeline.fps };
+  const sceneProgress = Math.min(1, frame / Math.max(1, info.frames - 1));
+  const familyProps = { style, layout, t, frame, sceneProgress, sceneId: scene.id, sceneIndex: info.index, spec };
   return (
     <AbsoluteFill style={{ background: scene.background ?? spec.canvas.background ?? '#000000', overflow: 'hidden' }}>
-      {(scene.layers ?? []).map((layer, i) => {
-        const Component = LAYERS[layer.type];
+      {family?.Backdrop ? <family.Backdrop {...familyProps} /> : null}
+      {(scene.layers ?? []).map((raw, i) => {
+        const layer = styledLayer(raw, style);
+        const Component = layer.type === 'character' ? family?.Character ?? DefaultCharacter : family?.layers?.[layer.type] ?? LAYERS[layer.type];
         if (!Component || !layerVisible(layer, t)) return null;
         const local = t - (layer.start ?? 0);
         return (
@@ -48,22 +56,27 @@ const Scene = ({ scene, info, timeline, spec }) => {
             frame={layout}
             defaults={defaults}
             language={spec.language}
-            sceneProgress={Math.min(1, frame / Math.max(1, info.frames - 1))}
+            sceneProgress={sceneProgress}
+            t={local}
+            style={style}
+            textStyle={family?.textStyle ? family.textStyle(style, layer) : null}
           />
         );
       })}
+      {family?.Overlay ? <family.Overlay {...familyProps} /> : null}
     </AbsoluteFill>
   );
 };
 
-export const Video = ({ spec, narrationTimings, audio, captions, silent }) => {
+export const Video = ({ spec: rawSpec, styles, narrationTimings, audio, captions, silent }) => {
+  const spec = applyStyles(rawSpec, styles);
   const timeline = resolveTimeline(spec, { narrationTimings });
   const items = [];
   timeline.scenes.forEach((info, i) => {
     const scene = spec.scenes[i];
     items.push(
       <TransitionSeries.Sequence key={`s-${scene.id}`} durationInFrames={info.frames}>
-        <Scene scene={scene} info={info} timeline={timeline} spec={spec} />
+        <Scene scene={scene} info={info} timeline={timeline} spec={spec} styles={styles} />
       </TransitionSeries.Sequence>,
     );
     if (info.transition.frames > 0) {
@@ -73,7 +86,7 @@ export const Video = ({ spec, narrationTimings, audio, captions, silent }) => {
   return (
     <AbsoluteFill style={{ background: spec.canvas.background ?? '#000000' }}>
       <TransitionSeries>{items}</TransitionSeries>
-      <Captions spec={spec} words={captions} narrationTimings={narrationTimings} />
+      <Captions spec={spec} words={captions} narrationTimings={narrationTimings} styles={styles} />
       {silent ? null : <AudioTracks audio={audio} />}
     </AbsoluteFill>
   );

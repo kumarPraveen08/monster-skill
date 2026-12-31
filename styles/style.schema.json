@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kumarPraveen08/monster-skill/styles/style.schema.json",
+  "title": "monster-skill style file",
+  "description": "A style is data on top of a family: colours, fonts, line weight, motion speed, transitions and family options.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "version", "family", "kind", "license", "tags", "description", "tokens"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,63}$" },
+    "name": { "type": "string", "minLength": 2, "maxLength": 60 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "family": { "enum": ["minimal-line", "flat-vector", "paper-collage", "line-art", "stick-figure", "horizon-film", "retro-3d", "voxel", "toon-3d", "exploded", "map-route"] },
+    "extends": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,63}$", "description": "Another style whose settings this one starts from" },
+    "kind": { "enum": ["2d", "3d", "2d-3d"] },
+    "lane": { "enum": ["full-web", "3d"], "default": "full-web" },
+    "license": { "type": "string", "minLength": 2, "description": "License of the style and any assets it uses" },
+    "tags": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "minItems": 2, "uniqueItems": true },
+    "mood": { "type": "string" },
+    "aspects": { "type": "array", "items": { "enum": ["9:16", "16:9", "1:1", "4:5", "custom"] } },
+    "description": { "type": "string", "minLength": 10, "maxLength": 300 },
+    "tokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["background", "text", "accent"],
+      "properties": {
+        "background": { "type": "string" },
+        "background2": { "type": "string" },
+        "text": { "type": "string" },
+        "muted": { "type": "string" },
+        "accent": { "type": "string" },
+        "palette": { "type": "array", "items": { "type": "string" }, "maxItems": 12 },
+        "font": { "type": "string" },
+        "weight": { "type": "integer", "minimum": 100, "maximum": 900 },
+        "uppercase": { "type": "boolean" },
+        "lineWeight": { "type": "number", "minimum": 0, "maximum": 0.05 },
+        "speed": { "type": "number", "minimum": 0.25, "maximum": 4, "description": "Above 1 plays animations faster" },
+        "transition": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "type": { "enum": ["cut", "fade", "slide-left", "slide-right", "slide-up", "slide-down", "wipe", "zoom"] }, "duration": { "type": "number", "minimum": 0, "maximum": 3 } }
+        },
+        "entrance": { "type": "string", "description": "The animation preset text gets when it has none" }
+      }
+    },
+    "options": { "type": "object", "description": "Settings the family understands, such as grain, pixel size or HUD text" }
+  }
+}

@@ -41,7 +41,7 @@ test('voices resolve from the language, the spec and the library', () => {
   const env = { ...process.env, MONSTER_HOME: tempDir() };
   delete env.MONSTER_VOICE_PROVIDER;
   assert.deepEqual(resolveVoice(undefined, 'en', env), { provider: 'kokoro', voice: '', language: 'en' });
-  assert.deepEqual(resolveVoice(undefined, 'hi', env), { provider: 'indic-parler', voice: '', language: 'hi' });
+  assert.deepEqual(resolveVoice(undefined, 'hi', env), { provider: 'kokoro', voice: '', language: 'hi' });
   assert.deepEqual(resolveVoice({ provider: 'kokoro', voice: 'af_heart' }, 'en', env).voice, 'af_heart');
   saveVoice({ name: 'calm-hindi', provider: 'indic-parler', voice: 'Divya, calm and clear', language: 'hi' }, env);
   assert.deepEqual(resolveVoice('calm-hindi', 'en', env), { provider: 'indic-parler', voice: 'Divya, calm and clear', language: 'hi' });

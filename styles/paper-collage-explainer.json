@@ -1,0 +1,12 @@
+{
+  "id": "paper-collage-explainer",
+  "name": "Paper Collage Explainer",
+  "version": "1.0.0",
+  "family": "paper-collage",
+  "kind": "2d",
+  "license": "Same as monster-skill; uses only Inter and Noto Sans Devanagari (OFL-1.1)",
+  "tags": ["paper", "collage", "explainer", "handmade", "yarn", "highlighter"],
+  "mood": "playful",
+  "description": "Paper cut-outs on a textured sheet, a strand of yarn that pins itself across the scene, tape on the corners and highlighter swipes behind the words.",
+  "tokens": { "background": "#efe6d2", "background2": "#fffdf6", "text": "#1c1917", "muted": "#a8a29e", "accent": "#facc15", "palette": ["#dc2626", "#2563eb", "#16a34a", "#9333ea"], "font": "Inter", "weight": 800, "speed": 1, "transition": { "type": "slide-left", "duration": 0.45 }, "entrance": "drop" }
+}

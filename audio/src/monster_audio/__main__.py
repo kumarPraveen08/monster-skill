@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 from monster_audio import __version__
-from monster_audio.providers import PROVIDERS, ProviderError, get_provider
+from monster_audio.providers import PROVIDERS, ProviderError, fetch, get_provider
 
 
 def info() -> dict:
@@ -29,6 +29,8 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command")
     sub.add_parser("info")
     sub.add_parser("providers")
+    fetch_cmd = sub.add_parser("fetch")
+    fetch_cmd.add_argument("provider")
     speak = sub.add_parser("speak")
     speak.add_argument("--provider", default="kokoro")
     speak.add_argument("--voice", default="")
@@ -50,6 +52,13 @@ def main(argv: list[str] | None = None) -> int:
                 {n: {**p().model_info(), "languages": list(p.languages)} for n, p in PROVIDERS.items()}
             )
         )
+        return 0
+    if ns.command == "fetch":
+        try:
+            print(json.dumps({"fetched": fetch(ns.provider)}))
+        except (ProviderError, KeyError) as err:
+            print(json.dumps({"error": str(err)}))
+            return 3
         return 0
     if ns.command == "speak":
         text = Path(ns.text_file).read_text(encoding="utf-8")

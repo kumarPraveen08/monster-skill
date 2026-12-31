@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "title": "Style sample",
+  "canvas": { "aspect": "9:16", "fps": 30, "safeArea": "generic" },
+  "defaults": { "style": "minimal-line-motion" },
+  "scenes": [
+    {
+      "id": "title",
+      "duration": 2.5,
+      "layers": [
+        { "id": "headline", "type": "text", "text": "How a habit grows", "y": 0.32, "size": 0.09, "width": 0.85 },
+        { "id": "sub", "type": "text", "text": "Three small steps", "y": 0.44, "size": 0.05, "animations": [{ "preset": "fade-in", "start": 0.6 }] }
+      ]
+    },
+    {
+      "id": "point",
+      "duration": 3,
+      "layers": [
+        { "id": "guide", "type": "character", "character": "guide", "pose": "wave", "say": "Start small!", "x": 0.35, "y": 0.55, "width": 0.35, "height": 0.3 },
+        { "id": "tip", "type": "text", "text": "Two minutes a day", "y": 0.25, "size": 0.065 }
+      ]
+    },
+    {
+      "id": "data",
+      "duration": 3,
+      "layers": [
+        { "id": "count", "type": "chart", "chart": "big-number", "data": [{ "value": 66 }], "suffix": " days", "y": 0.3, "animations": [{ "preset": "count-up", "duration": 1.6 }] },
+        { "id": "bars", "type": "chart", "chart": "bar", "y": 0.58, "width": 0.8, "height": 0.25, "data": [{ "label": "W1", "value": 2 }, { "label": "W2", "value": 4 }, { "label": "W3", "value": 7 }, { "label": "W4", "value": 9 }] }
+      ]
+    },
+    {
+      "id": "end",
+      "duration": 2,
+      "layers": [{ "id": "outro", "type": "text", "text": "Start today", "y": 0.4, "size": 0.1 }]
+    }
+  ]
+}

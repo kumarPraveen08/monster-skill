@@ -1,0 +1,14 @@
+{
+  "id": "life-sim",
+  "name": "Life Sim",
+  "version": "1.0.0",
+  "family": "toon-3d",
+  "kind": "3d",
+  "lane": "3d",
+  "license": "Same as monster-skill; original models built from simple shapes, no outside assets",
+  "tags": ["life-sim", "house", "cutaway", "3d", "characters", "needs"],
+  "mood": "cosy",
+  "description": "A cutaway house seen from above at an angle, with toon characters moving between rooms and original need meters on screen.",
+  "tokens": { "background": "#ecfccb", "background2": "#d9f99d", "text": "#14532d", "muted": "#4d7c0f", "accent": "#16a34a", "palette": ["#22c55e", "#f97316"], "font": "Inter", "weight": 800, "speed": 1, "transition": { "type": "fade", "duration": 0.4 }, "entrance": "rise" },
+  "options": { "mode": "life" }
+}

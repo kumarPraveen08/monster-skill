@@ -9,6 +9,7 @@ import '@fontsource/noto-sans-devanagari/700.css';
 import { Video } from './Video.jsx';
 import { Strip, stripLayout } from './Strip.jsx';
 import { resolveTimeline } from './lib/timeline.js';
+import { applyStyles } from './lib/style.js';
 
 // Hold every frame until the bundled fonts are loaded, so no frame uses a fallback font.
 const fontsReady = delayRender('Loading fonts');
@@ -33,7 +34,7 @@ export const Root = () => (
     height={1920}
     durationInFrames={30}
     calculateMetadata={({ props }) => {
-      const tl = resolveTimeline(props.spec, { narrationTimings: props.narrationTimings });
+      const tl = resolveTimeline(applyStyles(props.spec, props.styles), { narrationTimings: props.narrationTimings });
       return { fps: tl.fps, width: tl.width, height: tl.height, durationInFrames: tl.totalFrames };
     }}
   />
@@ -46,7 +47,7 @@ export const Root = () => (
     height={500}
     durationInFrames={1}
     calculateMetadata={({ props }) => {
-      const l = stripLayout(props.spec, props.frames, props.narrationTimings);
+      const l = stripLayout(props.spec, props.frames, props.narrationTimings, props.styles);
       // Sequences inside are clipped to the composition's length, so give it the video's length.
       return { fps: l.tl.fps, width: l.width, height: l.height, durationInFrames: l.tl.totalFrames };
     }}

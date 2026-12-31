@@ -30,10 +30,11 @@ Usage: monster <command> [options]
 
   voices      The voice library
                 monster voices list | providers
+                monster voices install kokoro [--yes]     (English and Hindi; asks before downloading)
                 monster voices add <name> --provider=kokoro --voice=af_heart --language=en [--sample=me.wav --consent="..."]
 
 Narration, captions (.srt and .vtt) and music with dips under the voice come from the spec's
-"narration" and "audio" fields. Coming next: the styles.`;
+"narration" and "audio" fields. Fourteen looks come built in: see styles/ and set "style" in the spec.`;
 
 const { positional, flags } = parseArgs(process.argv.slice(2));
 const [command] = positional;
@@ -63,7 +64,7 @@ try {
       await render(positional, flags, { preview: true });
       break;
     case 'voices':
-      voices(positional, flags);
+      await voices(positional, flags);
       break;
     case 'still':
       await still(positional, flags);

@@ -2,7 +2,7 @@
 
 A Claude Code skill that turns a plain request into a finished video in many styles, with voice and captions.
 
-> Status: milestone 2 (spec and engine). Install, `doctor`, `uninstall`, and rendering a video spec to MP4, WebM or GIF work. Voices, captions and the 15 styles come in the next milestones.
+> Status: milestone 4 (styles). Install, `doctor`, `uninstall`, rendering a spec to MP4, WebM or GIF, local voices (Kokoro for English and Hindi, `monster voices install kokoro`), captions, music ducking and 14 built-in looks work. The map route look, custom styles and the `/video` skill come next.
 
 ## Install
 

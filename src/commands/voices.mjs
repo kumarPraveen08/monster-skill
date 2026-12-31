@@ -1,9 +1,11 @@
 // monster voices list | add | providers
 import { listVoices, saveVoice } from '../audio/library.mjs';
+import { installVoice, voiceInstalled, VOICE_PACKS } from '../audio/voices.mjs';
+import { loadManifest } from '../lib/manifest.mjs';
+import { toolStatus } from '../lib/tools.mjs';
+import { confirm } from '../lib/ui.mjs';
 
-const SIZES = { kokoro: '360 MB', 'indic-parler': '3.75 GB', tone: 'none (test voice)' };
-
-export function voices(positional, flags, { log = console.log, env = process.env } = {}) {
+export async function voices(positional, flags, { log = console.log, env = process.env, ask = confirm } = {}) {
   const sub = positional[1] ?? 'list';
   if (sub === 'list') {
     const all = listVoices(env);
@@ -17,11 +19,24 @@ export function voices(positional, flags, { log = console.log, env = process.env
     return v;
   }
   if (sub === 'providers') {
-    log('Local voices (no key needed; each model downloads once, after you say yes):');
-    log(`  kokoro: English (default), ${SIZES.kokoro}, Apache-2.0`);
-    log(`  indic-parler: Hindi and 20 more Indian languages (default for Hindi), ${SIZES['indic-parler']}, Apache-2.0`);
-    log(`  tone: an offline test voice for previews and tests`);
-    return SIZES;
+    log('Local voices (no key needed; each downloads once, after you say yes):');
+    for (const [name, p] of Object.entries(VOICE_PACKS)) log(`  ${name}: ${p.languages}, ${p.size}, Apache-2.0${p.gated ? ', needs a Hugging Face token' : ''}${voiceInstalled(name, env) ? ' (installed)' : ''}`);
+    log('  tone: an offline test voice for previews and tests');
+    return VOICE_PACKS;
   }
-  throw new Error(`Unknown voices command "${sub}". Use: list, add, providers`);
+  if (sub === 'install') {
+    const name = positional[2];
+    const pack = VOICE_PACKS[name];
+    if (!pack) throw new Error(`Usage: monster voices install <${Object.keys(VOICE_PACKS).join('|')}>`);
+    const yes = flags.yes || (await ask(`Download the ${name} voice (${pack.size})?`));
+    if (!yes) {
+      log('Nothing downloaded.');
+      return null;
+    }
+    const uv = toolStatus(loadManifest(), 'uv', env);
+    if (!uv.ok) throw new Error('uv is not installed. Run: monster install');
+    await installVoice(name, { env, log, uvBin: uv.binPath });
+    return name;
+  }
+  throw new Error(`Unknown voices command "${sub}". Use: list, add, providers, install`);
 }

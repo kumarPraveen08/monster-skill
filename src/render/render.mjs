@@ -14,16 +14,18 @@ import { stageAssets } from './assets.mjs';
 import { composition, getBundle, startBrowser } from './engine.mjs';
 import { runFfmpeg } from './ffmpeg.mjs';
 import { prepareAudio, captionCues, toSrt, toVtt } from '../audio/narrate.mjs';
+import { stylesForSpec } from '../styles/catalog.mjs';
+import { applyStyles, sceneStyle } from '../../engine/lib/style.js';
 
 /**
  * The browser's graphics backend. 2D-only videos use SwiftShader, which gave
  * identical frames in every run; videos with 3D need WebGL, so they use ANGLE
  * on SwiftShader ("swangle"), or the graphics card when MONSTER_GL=angle.
  */
-export function pickGl(spec, { gl, env = process.env } = {}) {
+export function pickGl(spec, { gl, env = process.env, styles = {} } = {}) {
   if (gl) return gl;
   if (env.MONSTER_GL) return env.MONSTER_GL;
-  const has3d = spec.scenes.some((s) => (s.layers ?? []).some((l) => l.type === 'model3d'));
+  const has3d = Object.values(styles).some((st) => st.kind !== '2d') || spec.scenes.some((s) => (s.layers ?? []).some((l) => l.type === 'model3d'));
   return has3d ? 'swangle' : 'swiftshader';
 }
 
@@ -45,7 +47,7 @@ export function qualityFor(timeline, draft) {
  * One cache key per segment. A segment's frames depend on its scene, the
  * transition into it, and, during the outgoing transition, the next scene.
  */
-export function segmentKeys(spec, timeline, { engine, quality, assetHashes = {}, captions = [] }) {
+export function segmentKeys(spec, timeline, { engine, quality, assetHashes = {}, captions = [], styles = {} }) {
   const common = { engine, quality, canvas: spec.canvas, defaults: spec.defaults ?? null, language: spec.language ?? null, fps: timeline.fps, w: timeline.width, h: timeline.height };
   const assetsOf = (scene) => Object.fromEntries((scene?.layers ?? []).filter((l) => l.src).map((l) => [l.src, assetHashes[l.src] ?? null]));
   const cues = captions.length ? captionCues(captions) : [];
@@ -66,6 +68,8 @@ export function segmentKeys(spec, timeline, { engine, quality, assetHashes = {},
       nextFrames: next ? timeline.scenes[i + 1].frames : null,
       assets: { ...assetsOf(spec.scenes[i]), ...assetsOf(next) },
       captions: shownCues.length ? { cues: shownCues, cfg: spec.audio?.captions ?? null, start: from } : null,
+      style: sceneStyle(spec, spec.scenes[i], styles),
+      nextStyle: next ? sceneStyle(spec, next, styles) : null,
     };
     return crypto.createHash('sha256').update(stableStringify(parts)).digest('hex').slice(0, 32);
   });
@@ -125,6 +129,9 @@ export async function renderSpec(inputSpec, options = {}) {
   }
   for (const w of check.warnings) log(`Note: ${w}`);
 
+  // Styles load on demand from the catalog, checked by hash; they can set transitions, so apply them first.
+  const styles = stylesForSpec(spec);
+  spec = applyStyles(spec, styles);
   const prepared = await prepareAudio(spec, { env, log, silent: options.silent });
   for (const w of prepared.warnings) log(`Note: ${w}`);
   narrationTimings = { ...prepared.narrationTimings, ...narrationTimings };
@@ -137,8 +144,8 @@ export async function renderSpec(inputSpec, options = {}) {
   const { serveUrl, version } = await getBundle({ env, log });
   const { spec: staged, assetHashes, audio } = await stageAssets(spec, { baseDir, serveUrl, audio: prepared.audio });
   audio.total = timeline.seconds;
-  const inputProps = { spec: staged, narrationTimings, audio, captions, silent: true };
-  const keys = segmentKeys(spec, timeline, { engine: `${version}:${pickGl(spec, { gl: options.gl, env })}`, quality, assetHashes, captions });
+  const inputProps = { spec: staged, styles, narrationTimings, audio, captions, silent: true };
+  const keys = segmentKeys(spec, timeline, { engine: `${version}:${pickGl(spec, { gl: options.gl, env, styles })}`, quality, assetHashes, captions, styles });
   const cacheDir = options.sceneCacheDir ?? path.join(layout(env).cache, 'scenes');
   await fsp.mkdir(cacheDir, { recursive: true });
   const segFile = (k) => path.join(cacheDir, `${k}.mp4`);
@@ -146,7 +153,7 @@ export async function renderSpec(inputSpec, options = {}) {
   const outBase = (out ?? path.join(baseDir, 'out', `${(spec.title ?? 'video').replace(/[^\w-]+/g, '-').toLowerCase() || 'video'}${draft ? '-draft' : ''}.mp4`)).replace(/\.(mp4|webm|gif)$/i, '');
   await fsp.mkdir(path.dirname(outBase), { recursive: true });
 
-  const gl = pickGl(spec, { gl: options.gl, env });
+  const gl = pickGl(spec, { gl: options.gl, env, styles });
   const { browser, executable, chromiumOptions } = await startBrowser({ env, gl });
   try {
     const comp = await composition({ serveUrl, inputProps, browser, executable, chromiumOptions });
@@ -239,7 +246,7 @@ export async function renderSpec(inputSpec, options = {}) {
     let strip = null;
     if (options.strip ?? draft) {
       strip = `${outBase}.strip.png`;
-      const stripProps = { spec: staged, frames: keyFrames(timeline), narrationTimings, captions };
+      const stripProps = { spec: staged, styles, frames: keyFrames(timeline), narrationTimings, captions };
       const stripComp = await composition({ serveUrl, inputProps: stripProps, browser, executable, chromiumOptions, id: 'MonsterStrip' });
       await renderStill({ composition: stripComp, serveUrl, inputProps: stripProps, frame: 0, output: strip, imageFormat: 'png', puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, overwrite: true, logLevel: 'error' });
     }
@@ -267,13 +274,16 @@ export async function renderSpec(inputSpec, options = {}) {
 }
 
 /** Render single frames as PNG files (used by tests and the still command). */
-export async function renderFramesTo(spec, { baseDir = process.cwd(), frames, dir, env = process.env, scale = 1, sequence = false, narrationTimings = {}, gl, silent = false }) {
+export async function renderFramesTo(inputSpec, { baseDir = process.cwd(), frames, dir, env = process.env, scale = 1, sequence = false, narrationTimings = {}, gl, silent = false }) {
+  let spec = inputSpec;
   const { serveUrl } = await getBundle({ env });
+  const styles = stylesForSpec(spec);
+  spec = applyStyles(spec, styles);
   const prepared = await prepareAudio(spec, { env, silent });
   const timings = { ...prepared.narrationTimings, ...narrationTimings };
   const { spec: staged } = await stageAssets(spec, { baseDir, serveUrl });
-  const inputProps = { spec: staged, narrationTimings: timings, captions: prepared.captions, silent: true };
-  const { browser, executable, chromiumOptions } = await startBrowser({ env, gl: pickGl(spec, { gl, env }) });
+  const inputProps = { spec: staged, styles, narrationTimings: timings, captions: prepared.captions, silent: true };
+  const { browser, executable, chromiumOptions } = await startBrowser({ env, gl: pickGl(spec, { gl, env, styles }) });
   try {
     const comp = await composition({ serveUrl, inputProps, browser, executable, chromiumOptions });
     await fsp.mkdir(dir, { recursive: true });

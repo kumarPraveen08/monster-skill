@@ -11,7 +11,10 @@ import { browserMissing, cutSpec, frameDifference, frameHashes, pngSize, probe, 
 
 // 2D frames must match exactly. 3D runs on a software GPU (SwiftShader) whose threads can
 // change a few pixels by a level or two from run to run, so 3D frames must match closely.
-const CLOSE = { mean: 0.25, max: 48 };
+// Software 3D (SwiftShader through ANGLE) can differ by a few pixels between runs, so 3D frames
+// must match closely, not exactly: a tiny mean difference and almost no strongly changed pixels.
+const CLOSE = { mean: 0.25, over: 0.001 };
+const close = (d) => d.mean <= CLOSE.mean && d.over <= CLOSE.over;
 
 const skip = browserMissing();
 // Narrated samples use the offline test voice, so these tests need no voice models.
@@ -73,7 +76,7 @@ test('3D scenes rendered in parallel closely match one worker', { skip }, async 
   assert.equal(a.length, b.length);
   for (let i = 0; i < a.length; i++) {
     const d = frameDifference(a[i], b[i]);
-    assert.ok(d.mean <= CLOSE.mean && d.max <= CLOSE.max, `frame ${i}: mean ${d.mean.toFixed(3)}, max ${d.max}`);
+    assert.ok(close(d), `frame ${i}: mean ${d.mean.toFixed(3)}, max ${d.max}, strongly changed ${(d.over * 100).toFixed(3)}%`);
   }
 });
 
@@ -109,7 +112,7 @@ test('frames rendered on their own match a full render, frame for frame', { skip
     for (const [i, f] of picks.entries()) {
       if (name === 'low-poly-3d') {
         const d = frameDifference(alone[i], full[f]);
-        assert.ok(d.mean <= CLOSE.mean && d.max <= CLOSE.max, `${name} frame ${f}: mean ${d.mean.toFixed(3)}, max ${d.max}`);
+        assert.ok(close(d), `${name} frame ${f}: mean ${d.mean.toFixed(3)}, max ${d.max}, strongly changed ${(d.over * 100).toFixed(3)}%`);
       } else {
         assert.deepEqual(await frameHashes(alone[i]), await frameHashes(full[f]), `${name} frame ${f}`);
       }

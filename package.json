@@ -15,7 +15,9 @@
     "lint": "eslint .",
     "test": "node --test \"tests/*.test.mjs\"",
     "monster": "node bin/monster.mjs",
-    "test:render": "node --test --test-concurrency=1 \"tests/render/*.test.mjs\""
+    "test:render": "node --test --test-concurrency=1 \"tests/render/*.test.mjs\"",
+    "styles:index": "node -e \"import('./src/styles/catalog.mjs').then((m) => console.log(m.buildCatalog().count, 'styles'))\"",
+    "styles:reference": "node -e \"import('./src/styles/gate.mjs').then(async (g) => { const c = (await import('./src/styles/catalog.mjs')).readCatalog(); await g.writeReferences(process.argv.slice(1).length ? process.argv.slice(1) : c.styles.map((s) => s.id)); })\""
   },
   "dependencies": {
     "@fontsource/inter": "6.0.2",

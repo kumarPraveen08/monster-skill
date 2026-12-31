@@ -1,0 +1,13 @@
+{
+  "id": "minimal-line-motion",
+  "name": "Minimal Line Motion",
+  "version": "1.0.0",
+  "family": "minimal-line",
+  "kind": "2d",
+  "license": "Same as monster-skill; uses only Inter and Noto Sans Devanagari (OFL-1.1)",
+  "tags": ["minimal", "line", "dot", "steps", "calm", "clean"],
+  "mood": "calm",
+  "description": "Thin-line steps along a baseline and one white dot that moves to the next step with each scene.",
+  "tokens": { "background": "#0a0a0a", "text": "#f5f5f5", "muted": "#404040", "accent": "#ffffff", "font": "Inter", "weight": 300, "lineWeight": 0.003, "speed": 0.8, "transition": { "type": "fade", "duration": 0.6 }, "entrance": "rise" },
+  "options": { "steps": 5, "lineY": 0.82 }
+}

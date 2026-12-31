@@ -1,0 +1,13 @@
+{
+  "id": "line-art-growth",
+  "name": "Line-Art Growth",
+  "version": "1.0.0",
+  "family": "line-art",
+  "kind": "2d",
+  "license": "Same as monster-skill; uses only Inter and Noto Sans Devanagari (OFL-1.1)",
+  "tags": ["line-art", "black-and-white", "growth", "minimal", "tree", "drawing"],
+  "mood": "thoughtful",
+  "description": "Black-and-white line art where one dot grows into a tree, branch by branch, while the words appear beside it.",
+  "tokens": { "background": "#ffffff", "text": "#0a0a0a", "muted": "#a3a3a3", "accent": "#0a0a0a", "font": "Inter", "weight": 400, "lineWeight": 0.004, "speed": 0.8, "transition": { "type": "fade", "duration": 0.5 }, "entrance": "fade-in" },
+  "options": { "depth": 8 }
+}

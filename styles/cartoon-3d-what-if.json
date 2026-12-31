@@ -1,0 +1,14 @@
+{
+  "id": "cartoon-3d-what-if",
+  "name": "3D Cartoon What-If",
+  "version": "1.0.0",
+  "family": "toon-3d",
+  "kind": "3d",
+  "lane": "3d",
+  "license": "Same as monster-skill; original models built from simple shapes, no outside assets",
+  "tags": ["cartoon", "3d", "what-if", "explainer", "toon", "voiceover"],
+  "mood": "curious",
+  "description": "A 3D cartoon what-if explainer: a round toon character bounces on a small world under drifting clouds, timed to a voiceover.",
+  "tokens": { "background": "#e0f2fe", "background2": "#38bdf8", "text": "#ffffff", "muted": "#e2e8f0", "accent": "#f97316", "palette": ["#f97316", "#a855f7", "#4ade80"], "font": "Inter", "weight": 900, "speed": 1, "transition": { "type": "zoom", "duration": 0.45 }, "entrance": "pop" },
+  "options": { "mode": "what-if" }
+}

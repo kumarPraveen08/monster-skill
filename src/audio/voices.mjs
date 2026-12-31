@@ -9,7 +9,9 @@ import { layout } from '../lib/paths.mjs';
 import { AUDIO_PROJECT, venvPython } from '../lib/python.mjs';
 import { readVoice } from './library.mjs';
 
-export const DEFAULT_PROVIDER_BY_LANGUAGE = { hi: 'indic-parler' };
+// Kokoro covers English and Hindi out of the box. Indic Parler-TTS is an opt-in for Hindi
+// (and 20 more Indian languages) because its model needs a Hugging Face account and token.
+export const DEFAULT_PROVIDER_BY_LANGUAGE = {};
 
 /** Turn a spec voice reference (name or object) into { provider, voice, language }. */
 export function resolveVoice(ref, language, env = process.env) {
@@ -61,4 +63,35 @@ export async function speak(text, voice, { env = process.env } = {}) {
   const result = { wav, duration: data.duration, words: data.words, provider: data.provider, model: data.model, voice: data.voice, language: data.language };
   await fsp.writeFile(meta, JSON.stringify(result, null, 2));
   return result;
+}
+
+export const VOICE_PACKS = {
+  kokoro: { extra: 'kokoro', size: 'about 520 MB (CPU PyTorch and spaCy) plus a 340 MB model', languages: 'English and Hindi', gated: false },
+  'indic-parler': { extra: 'indic', size: 'about 520 MB of packages plus a 3.75 GB model', languages: 'Hindi and 20 more Indian languages', gated: true },
+};
+
+/** Install a voice's packages (locked) and download its model. The caller asks the person first. */
+export async function installVoice(name, { env = process.env, log = console.log, uvBin } = {}) {
+  const pack = VOICE_PACKS[name];
+  if (!pack) throw new Error(`Unknown voice "${name}". Choose: ${Object.keys(VOICE_PACKS).join(', ')}`);
+  const { syncPython } = await import('../lib/python.mjs');
+  // Keep any voice that is already installed, so installing one doesn't remove the other.
+  const extras = Object.entries(VOICE_PACKS).filter(([n]) => n === name || voiceInstalled(n, env)).map(([, p]) => ['--extra', p.extra]).flat();
+  log(`Installing the ${name} packages`);
+  syncPython(uvBin, { env, extraArgs: extras });
+  log(`Downloading the ${name} model`);
+  const { code, out, err } = await runPython(['fetch', name], env);
+  const data = JSON.parse(out.trim().split('\n').pop() || '{}');
+  if (code !== 0 || data.error) {
+    const msg = data.error ?? err.trim().split('\n').slice(-2).join(' ');
+    if (/gated|restricted|log in|401|403/i.test(msg)) throw new Error(`The ${name} model needs a Hugging Face account: accept its terms at https://huggingface.co/ai4bharat/indic-parler-tts, then set HF_TOKEN to a read token and run this again.`);
+    throw new Error(`Couldn't download the ${name} model: ${msg}`);
+  }
+  log(`The ${name} voice is ready.`);
+}
+
+export function voiceInstalled(name, env = process.env) {
+  const dir = path.join(layout(env).models, 'hf', 'hub');
+  const repo = { kokoro: 'models--hexgrad--Kokoro-82M', 'indic-parler': 'models--ai4bharat--indic-parler-tts' }[name];
+  return Boolean(repo && fs.existsSync(path.join(dir, repo)));
 }

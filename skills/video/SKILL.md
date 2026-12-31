@@ -13,7 +13,7 @@ The repo root is two folders above this file (this file sits in `skills/video/`)
 
 Works now: text, shapes, charts, images, video clips, simple 3D shapes, animations, transitions, every aspect ratio, MP4/WebM/GIF, cover images, narration in English and Hindi with word-by-word captions and .srt/.vtt files, and music that dips under the voice. Not yet: the named styles.
 
-Voices are local. The first time a video uses Kokoro (English, 360 MB) or Indic Parler-TTS (Hindi, 3.75 GB), the model has to be downloaded: tell the user the size and ask before you start that download. Never send a script to a cloud voice service unless the user set one up with their own key and agreed.
+Voices are local. Kokoro speaks English and Hindi (about 860 MB with its packages). Indic Parler-TTS is an optional Hindi voice (about 4.3 GB) that needs the user's own Hugging Face account and token. The first time a video needs a voice that `monster voices providers` doesn't show as installed, tell the user the size and ask before you run `monster voices install <name> --yes`. Never send a script to a cloud voice service unless the user set one up with their own key and agreed.
 
 ## Steps
 

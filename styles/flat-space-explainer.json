@@ -1,0 +1,13 @@
+{
+  "id": "flat-space-explainer",
+  "name": "Flat Space Explainer",
+  "version": "1.0.0",
+  "family": "flat-vector",
+  "kind": "2d",
+  "license": "Same as monster-skill; uses only Inter and Noto Sans Devanagari (OFL-1.1)",
+  "tags": ["space", "flat", "vector", "explainer", "planets", "science"],
+  "mood": "curious",
+  "description": "Flat-vector space scenes with a deep gradient, twinkling stars, glowing planets that drift, and text on rounded label tags.",
+  "tokens": { "background": "#0b1026", "background2": "#312e81", "text": "#f8fafc", "muted": "#94a3b8", "accent": "#38bdf8", "palette": ["#f97316", "#38bdf8", "#a78bfa", "#facc15"], "font": "Inter", "weight": 700, "speed": 1, "transition": { "type": "zoom", "duration": 0.5 }, "entrance": "pop" },
+  "options": { "stars": 90, "labelTags": true }
+}

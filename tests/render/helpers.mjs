@@ -95,22 +95,27 @@ export function decodePng(file) {
   return { width, height, channels, data: out };
 }
 
-/** Mean and largest per-channel difference between two PNG frames of the same size. */
-export function frameDifference(fileA, fileB) {
+/**
+ * Mean and largest per-channel difference between two PNG frames of the same size, and the
+ * share of channel values that differ by more than `big`.
+ */
+export function frameDifference(fileA, fileB, big = 48) {
   const a = decodePng(fileA);
   const b = decodePng(fileB);
   if (a.width !== b.width || a.height !== b.height) throw new Error('frames differ in size');
   const n = a.width * a.height;
   let sum = 0;
   let max = 0;
+  let over = 0;
   for (let p = 0; p < n; p++) {
     for (let ch = 0; ch < 3; ch++) {
       const d = Math.abs(a.data[p * a.channels + ch] - b.data[p * b.channels + ch]);
       sum += d;
       if (d > max) max = d;
+      if (d > big) over++;
     }
   }
-  return { mean: sum / (n * 3), max };
+  return { mean: sum / (n * 3), max, over: over / (n * 3) };
 }
 
 /** Decode a video to PNG frames in a new folder and return their paths. */

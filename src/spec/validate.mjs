@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { REPO_ROOT } from '../lib/paths.mjs';
+import { readCatalog } from '../styles/catalog.mjs';
 
 export const SCHEMA_PATH = path.join(REPO_ROOT, 'spec', 'video-spec.schema.json');
 export const V1_MAX_SECONDS = 60;
@@ -151,6 +152,18 @@ function logicErrors(spec, { baseDir } = {}) {
   }
   const ids = (spec.audio?.tracks ?? []).map((t) => t.id);
   if (new Set(ids).size !== ids.length) errors.push(format(spec, '/audio/tracks', 'have repeated ids; each track id must be unique'));
+  let catalog = null;
+  const styleIds = (ref) => ref?.split('@')[0];
+  for (const [si, scene] of spec.scenes.entries()) {
+    const ref = scene.style;
+    if (!ref) continue;
+    catalog ??= readCatalog();
+    if (!catalog.styles.some((s) => s.id === styleIds(ref))) errors.push(format(spec, `/scenes/${si}/style`, `names a style that doesn't exist: "${ref}". See the list with: monster styles`));
+  }
+  if (spec.defaults?.style) {
+    catalog ??= readCatalog();
+    if (!catalog.styles.some((s) => s.id === styleIds(spec.defaults.style))) errors.push(format(spec, '/defaults/style', `names a style that doesn't exist: "${spec.defaults.style}". See the list with: monster styles`));
+  }
   const fixed = spec.scenes.reduce((s, sc) => s + (typeof sc.duration === 'number' ? sc.duration : 0), 0);
   if (fixed > V1_MAX_SECONDS) warnings.push(`The video is ${fixed.toFixed(1)}s long; v1 is tested for videos up to ${V1_MAX_SECONDS}s.`);
   return { errors, warnings };
