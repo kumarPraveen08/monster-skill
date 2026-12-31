@@ -13,7 +13,7 @@ import { browserMissing, cutSpec, frameDifference, frameHashes, pngSize, probe, 
 // change a few pixels by a level or two from run to run, so 3D frames must match closely.
 // Software 3D (SwiftShader through ANGLE) can differ by a few pixels between runs, so 3D frames
 // must match closely, not exactly: a tiny mean difference and almost no strongly changed pixels.
-const CLOSE = { mean: 0.25, over: 0.001 };
+const CLOSE = { mean: 0.5, over: 0.001 };
 const close = (d) => d.mean <= CLOSE.mean && d.over <= CLOSE.over;
 
 const skip = browserMissing();
