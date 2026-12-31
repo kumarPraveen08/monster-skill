@@ -80,6 +80,20 @@ export function segmentKeys(spec, timeline, { engine, quality, assetHashes = {},
   });
 }
 
+/**
+ * Each lane's browser loads the composition from a local server. While several lanes
+ * start at once, that connection can drop (seen on Windows as ERR_SOCKET_NOT_CONNECTED).
+ * A network error like that gets one more try; any other error fails at once.
+ */
+export async function withNetworkRetry(fn) {
+  try {
+    return await fn();
+  } catch (err) {
+    if (!/net::ERR_|ECONNRESET|ECONNREFUSED|socket hang up/i.test(err?.message ?? '')) throw err;
+    return fn();
+  }
+}
+
 async function pool(items, size, fn) {
   const results = new Array(items.length);
   let next = 0;
@@ -194,11 +208,13 @@ export async function renderSpec(inputSpec, options = {}) {
       const framesDir = await fsp.mkdtemp(path.join(os.tmpdir(), 'monster-frames-'));
       try {
         // Frames come out of the browser as lossless PNG files, then FFmpeg encodes them.
-        await renderFrames({
-          composition: comp, serveUrl, inputProps, outputDir: framesDir, imageFormat: 'png', scale: quality.scale,
-          frameRange: [chunk.from, chunk.to - 1], concurrency: 1, puppeteerInstance: laneB, browserExecutable: executable,
-          chromiumOptions, onStart: () => {}, onFrameUpdate: () => {}, logLevel: 'error', timeoutInMilliseconds: RENDER_TIMEOUT,
-        });
+        await withNetworkRetry(() =>
+          renderFrames({
+            composition: comp, serveUrl, inputProps, outputDir: framesDir, imageFormat: 'png', scale: quality.scale,
+            frameRange: [chunk.from, chunk.to - 1], concurrency: 1, puppeteerInstance: laneB, browserExecutable: executable,
+            chromiumOptions, onStart: () => {}, onFrameUpdate: () => {}, logLevel: 'error', timeoutInMilliseconds: RENDER_TIMEOUT,
+          }),
+        );
         const files = fs.readdirSync(framesDir).filter((f) => f.endsWith('.png')).sort();
         const digits = files[0].match(/(\d+)\.png$/)[1].length;
         const prefix = files[0].slice(0, -(digits + 4));
