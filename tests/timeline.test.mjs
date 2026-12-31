@@ -48,3 +48,18 @@ test('narration-fitted scenes use timings when given, else an estimate', () => {
   assert.equal(sceneSeconds(scene, { n: 4.2 }), 4.2);
   assert.equal(sceneSeconds(scene), 5.8);
 });
+
+test('a dropped connection to the local page server gets one more try, other errors none', async () => {
+  const { withNetworkRetry } = await import('../src/render/render.mjs');
+  let calls = 0;
+  const flaky = async () => {
+    calls++;
+    if (calls === 1) throw new Error('net::ERR_SOCKET_NOT_CONNECTED at http://localhost:3001/index.html');
+    return 'ok';
+  };
+  assert.equal(await withNetworkRetry(flaky), 'ok');
+  assert.equal(calls, 2);
+  calls = 0;
+  await assert.rejects(withNetworkRetry(async () => { calls++; throw new Error('Spec problem'); }), /Spec problem/);
+  assert.equal(calls, 1);
+});
