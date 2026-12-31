@@ -1,0 +1,72 @@
+{
+  "$comment": "Every file monster-skill downloads outside npm and uv. Each entry is pinned to one version and one SHA-256. Change a version only together with its hashes.",
+  "tools": {
+    "uv": {
+      "version": "0.11.32",
+      "purpose": "Brings its own Python and installs the locked Python packages",
+      "artifacts": {
+        "linux-x64": {
+          "url": "https://github.com/astral-sh/uv/releases/download/0.11.32/uv-x86_64-unknown-linux-gnu.tar.gz",
+          "sha256": "aab924fd522efd06f1c5f3b93a243864fc453132c94b2dc49f1371b528a4b967",
+          "bin": "uv-x86_64-unknown-linux-gnu/uv"
+        },
+        "linux-arm64": {
+          "url": "https://github.com/astral-sh/uv/releases/download/0.11.32/uv-aarch64-unknown-linux-gnu.tar.gz",
+          "sha256": "4d4fa08d95b06642e5800df6a22bd71455f23f988269e18da2847971d8c0bf31",
+          "bin": "uv-aarch64-unknown-linux-gnu/uv"
+        },
+        "darwin-x64": {
+          "url": "https://github.com/astral-sh/uv/releases/download/0.11.32/uv-x86_64-apple-darwin.tar.gz",
+          "sha256": "77f5ca26c0de20e992a3677a174fe1121ee25c36f9b1434a863f75bf077a05eb",
+          "bin": "uv-x86_64-apple-darwin/uv"
+        },
+        "darwin-arm64": {
+          "url": "https://github.com/astral-sh/uv/releases/download/0.11.32/uv-aarch64-apple-darwin.tar.gz",
+          "sha256": "ed336d0ba49db8ef89b2b41fffa372ce63bd032f22a56f001c265891aec32829",
+          "bin": "uv-aarch64-apple-darwin/uv"
+        },
+        "win32-x64": {
+          "url": "https://github.com/astral-sh/uv/releases/download/0.11.32/uv-x86_64-pc-windows-msvc.zip",
+          "sha256": "acfde570451cfdb8689fa159a138ee805ba4e241c466432750302c86254b0984",
+          "bin": "uv.exe"
+        },
+        "win32-arm64": {
+          "url": "https://github.com/astral-sh/uv/releases/download/0.11.32/uv-aarch64-pc-windows-msvc.zip",
+          "sha256": "a7427ea0440bb826b6716d1837ff3d173b8e7d496cb09ee8f456b4e023a2fdcd",
+          "bin": "uv.exe"
+        }
+      }
+    },
+    "chrome-headless-shell": {
+      "version": "159.0.8154.112",
+      "purpose": "The browser Remotion renders frames in (the version Remotion 4.0.553 is tested with)",
+      "artifacts": {
+        "linux-x64": {
+          "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/linux64/chrome-headless-shell-linux64.zip",
+          "sha256": "698e182d4e1144476a76e1453057a7cd8b4a5532270ff8813942df620b02a802",
+          "bin": "chrome-headless-shell-linux64/chrome-headless-shell"
+        },
+        "darwin-x64": {
+          "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/mac-x64/chrome-headless-shell-mac-x64.zip",
+          "sha256": "07deeee4d25bd2e561f7c5c215dd777e0d691f2088956f73d473323a8d3075a8",
+          "bin": "chrome-headless-shell-mac-x64/chrome-headless-shell"
+        },
+        "darwin-arm64": {
+          "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/mac-arm64/chrome-headless-shell-mac-arm64.zip",
+          "sha256": "8f64b835cbc04ab0a6f6cf014fcf5b1acd97bc386045e96d5e3d8fddc9714a54",
+          "bin": "chrome-headless-shell-mac-arm64/chrome-headless-shell"
+        },
+        "win32-x64": {
+          "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/win64/chrome-headless-shell-win64.zip",
+          "sha256": "7ad3b156ffc0c19e6cb6ecb2767c00b4d97496425d1792688e1a98bed58e8ccd",
+          "bin": "chrome-headless-shell-win64/chrome-headless-shell.exe"
+        },
+        "win32-arm64": {
+          "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/win64/chrome-headless-shell-win64.zip",
+          "sha256": "7ad3b156ffc0c19e6cb6ecb2767c00b4d97496425d1792688e1a98bed58e8ccd",
+          "bin": "chrome-headless-shell-win64/chrome-headless-shell.exe"
+        }
+      }
+    }
+  }
+}
