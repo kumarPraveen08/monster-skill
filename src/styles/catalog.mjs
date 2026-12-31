@@ -18,7 +18,8 @@ export const BANNED_NAMES = [
   'pokemon', 'zach', 'mkbhd', 'mrbeast', 'veritasium', 'ted-ed', 'netflix', 'marvel', 'lego', 'google maps',
 ];
 
-const sha = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+// Hash with Unix line endings, so a checkout that turned them into CRLF still matches.
+const sha = (file) => crypto.createHash('sha256').update(fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n')).digest('hex');
 const styleFile = (id) => path.join(STYLES_DIR, `${id}.json`);
 
 export function styleFileErrors(style) {
