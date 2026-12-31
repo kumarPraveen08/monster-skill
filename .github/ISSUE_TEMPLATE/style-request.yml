@@ -1,0 +1,15 @@
+name: Style request
+description: Ask for a new video style
+labels: [style]
+body:
+  - type: textarea
+    id: look
+    attributes:
+      label: Describe the look
+      description: Colours, motion, layout, what kind of videos it's for. Please don't ask for copies of a real brand, show, game or creator.
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: Reference images or links (optional)
