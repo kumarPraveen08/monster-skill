@@ -6,9 +6,32 @@ export function sceneStyle(spec, scene, styles) {
   return id ? styles?.[id] ?? null : null;
 }
 
-/** The defaults a scene's layers see: spec defaults win over the style. */
+/**
+ * Styles with the brand kit laid over them: the brand's colours and font replace the
+ * style's, and everything else (shapes, motion, families) stays the style's own.
+ */
+export function brandStyles(styles, brand) {
+  if (!brand?.colors && !brand?.font) return styles;
+  const c = brand.colors ?? {};
+  const over = (tokens) => ({
+    ...tokens,
+    ...(c.background ? { background: c.background, background2: tokens.background2 ? c.background : undefined } : {}),
+    ...(c.text ? { text: c.text } : {}),
+    ...(c.accent ? { accent: c.accent } : {}),
+    ...(c.muted ? { muted: c.muted } : {}),
+    ...(c.palette ? { palette: c.palette } : {}),
+    ...(brand.font ? { font: brand.font.family, ...(brand.font.weight ? { weight: brand.font.weight } : {}) } : {}),
+    ...(tokens.map && (c.background || c.accent || c.text)
+      ? { map: { ...tokens.map, ...(c.background ? { water: c.background } : {}), ...(c.accent ? { route: c.accent } : {}), ...(c.text ? { text: c.text } : {}) } }
+      : {}),
+  });
+  return Object.fromEntries(Object.entries(styles ?? {}).map(([id, st]) => [id, { ...st, tokens: over(st.tokens ?? {}) }]));
+}
+
+/** The defaults a scene's layers see: spec defaults win over the style, and a brand fills in where there's no style. */
 export function sceneDefaults(spec, style) {
-  const t = style?.tokens ?? {};
+  const b = spec.brand?.colors ?? {};
+  const t = style?.tokens ?? { text: b.text, accent: b.accent, muted: b.muted, palette: b.palette, font: spec.brand?.font?.family, weight: spec.brand?.font?.weight };
   return {
     font: spec.defaults?.font ?? t.font,
     color: spec.defaults?.color ?? t.text,
@@ -38,10 +61,11 @@ export function styledLayer(layer, style) {
 
 /** The spec with each scene's background and transition filled from its style. */
 export function applyStyles(spec, styles) {
-  if (!styles || !Object.keys(styles).length) return spec;
+  const brandBg = spec.brand?.colors?.background;
+  if ((!styles || !Object.keys(styles).length) && !brandBg) return spec;
   const scenes = spec.scenes.map((scene) => {
     const st = sceneStyle(spec, scene, styles);
-    if (!st) return scene;
+    if (!st) return brandBg && !scene.background ? { ...scene, background: brandBg } : scene;
     return {
       ...scene,
       background: scene.background ?? st.tokens.background,

@@ -5,6 +5,7 @@ import { uninstall } from '../src/commands/uninstall.mjs';
 import { parseArgs } from '../src/lib/ui.mjs';
 import { render, still, validate } from '../src/commands/video.mjs';
 import { voices } from '../src/commands/voices.mjs';
+import { styles } from '../src/commands/styles.mjs';
 
 const HELP = `monster: make videos in many styles from one spec
 
@@ -28,13 +29,20 @@ Usage: monster <command> [options]
   still       Single frames as PNG
                 monster still spec.json --frame=0,45 [--scale=0.5]
 
+  styles      The looks: list, search, show, save your own, preview
+                monster styles [search words]           list styles, best matches first
+                monster styles show <id>                the full style file
+                monster styles add my-style.json        check and save your own style (extends a family or a style)
+                monster styles preview <id>             a draft of the shared sample in that style
+                monster styles colors photo.jpg         the main colours of a reference image
+                monster styles remove <id>
   voices      The voice library
                 monster voices list | providers
                 monster voices install kokoro [--yes]     (English and Hindi; asks before downloading)
                 monster voices add <name> --provider=kokoro --voice=af_heart --language=en [--sample=me.wav --consent="..."]
 
 Narration, captions (.srt and .vtt) and music with dips under the voice come from the spec's
-"narration" and "audio" fields. Fifteen looks come built in: see styles/ and set "style" in the spec.`;
+"narration" and "audio" fields. Fifteen looks come built in (monster styles); set "style" in the spec, and "brand" for your logo, colours and font.`;
 
 const { positional, flags } = parseArgs(process.argv.slice(2));
 const [command] = positional;
@@ -65,6 +73,9 @@ try {
       break;
     case 'voices':
       await voices(positional, flags);
+      break;
+    case 'styles':
+      await styles(positional, flags);
       break;
     case 'still':
       await still(positional, flags);

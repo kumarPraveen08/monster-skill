@@ -14,9 +14,12 @@ import { Model3DLayer } from './layers/Model3DLayer.jsx';
 import { MapLayer } from './layers/MapLayer.jsx';
 import { zoom } from './lib/zoom.jsx';
 import { AudioTracks } from './AudioTracks.jsx';
+import { BrandFont, BrandLogo } from './Brand.jsx';
 import { Captions } from './Captions.jsx';
 import { DefaultCharacter, FAMILIES } from './families/index.js';
-import { applyStyles, sceneDefaults, sceneStyle, styledLayer } from './lib/style.js';
+import { applyStyles, brandStyles, sceneDefaults, sceneStyle, styledLayer } from './lib/style.js';
+
+const defined = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
 
 const LAYERS = { text: TextLayer, shape: ShapeLayer, image: ImageLayer, video: VideoLayer, chart: ChartLayer, model3d: Model3DLayer, map: MapLayer };
 
@@ -37,7 +40,7 @@ const Scene = ({ scene, info, timeline, spec, styles }) => {
   const t = frame / timeline.fps;
   const style = sceneStyle(spec, scene, styles);
   const family = style ? FAMILIES[style.family] : null;
-  const defaults = style ? sceneDefaults(spec, style) : spec.defaults ?? {};
+  const defaults = style ? sceneDefaults(spec, style) : spec.brand ? { ...spec.defaults, ...defined(sceneDefaults(spec, null)) } : spec.defaults ?? {};
   const layout = { width: timeline.width, height: timeline.height, safe: timeline.safe, fps: timeline.fps };
   const sceneProgress = Math.min(1, frame / Math.max(1, info.frames - 1));
   const familyProps = { style, layout, t, frame, sceneProgress, sceneId: scene.id, sceneIndex: info.index, spec };
@@ -69,7 +72,8 @@ const Scene = ({ scene, info, timeline, spec, styles }) => {
   );
 };
 
-export const Video = ({ spec: rawSpec, styles, narrationTimings, audio, captions, silent }) => {
+export const Video = ({ spec: rawSpec, styles: rawStyles, narrationTimings, audio, captions, silent }) => {
+  const styles = brandStyles(rawStyles, rawSpec.brand);
   const spec = applyStyles(rawSpec, styles);
   const timeline = resolveTimeline(spec, { narrationTimings });
   const items = [];
@@ -86,7 +90,9 @@ export const Video = ({ spec: rawSpec, styles, narrationTimings, audio, captions
   });
   return (
     <AbsoluteFill style={{ background: spec.canvas.background ?? '#000000' }}>
+      {spec.brand?.font?.src ? <BrandFont font={spec.brand.font} /> : null}
       <TransitionSeries>{items}</TransitionSeries>
+      {spec.brand?.logo ? <BrandLogo brand={spec.brand} layout={{ width: timeline.width, height: timeline.height, safe: timeline.safe }} /> : null}
       <Captions spec={spec} words={captions} narrationTimings={narrationTimings} styles={styles} />
       {silent ? null : <AudioTracks audio={audio} />}
     </AbsoluteFill>

@@ -1,6 +1,6 @@
 ---
 name: video
-description: Make a video with monster-skill from a sentence, a script or a topic, written as a video spec and rendered to MP4, WebM or GIF, with narration, captions and music. Use when the user asks for a video, an animation, a reel, a short or an explainer clip. Named styles are still being built.
+description: Make a video with monster-skill from a sentence, a script or a topic, written as a video spec and rendered to MP4, WebM or GIF, with narration, captions and music. Use when the user asks for a video, an animation, a reel, a short or an explainer clip, in one of 15 looks or the user's own style and brand.
 ---
 
 # monster-skill: video
@@ -11,9 +11,16 @@ The repo root is two folders above this file (this file sits in `skills/video/`)
 
 ## Status
 
-Works now: text, shapes, charts, images, video clips, simple 3D shapes, animations, transitions, every aspect ratio, MP4/WebM/GIF, cover images, narration in English and Hindi with word-by-word captions and .srt/.vtt files, and music that dips under the voice. Not yet: the named styles.
+Works now: text, shapes, charts, images, video clips, simple 3D shapes, animations, transitions, every aspect ratio, MP4/WebM/GIF, cover images, narration in English and Hindi with word-by-word captions and .srt/.vtt files, music that dips under the voice, 15 named styles, map routes between real cities, a brand kit and saved custom styles.
 
-Voices are local. Kokoro speaks English and Hindi (about 860 MB with its packages). Indic Parler-TTS is an optional Hindi voice (about 4.3 GB) that needs the user's own Hugging Face account and token. The first time a video needs a voice that `monster voices providers` doesn't show as installed, tell the user the size and ask before you run `monster voices install <name> --yes`. Never send a script to a cloud voice service unless the user set one up with their own key and agreed.
+Voices are local. Kokoro speaks English and Hindi (about 860 MB with its packages). The first time a video needs a voice that `monster voices providers` doesn't show as installed, tell the user the size and ask before you run `monster voices install <name> --yes`. Never send a script to a cloud voice service unless the user set one up with their own key and agreed.
+
+## Styles and brand
+
+- `monster styles <words>` finds looks by mood or topic (for example `monster styles space explainer`); set `"defaults": { "style": "<id>" }`, or `"style"` on one scene. Only fetch a style's full file (`monster styles show <id>`) when you need its details.
+- For a trip between places use a `map` layer: stops can be city names (`{ "name": "Agra" }`, add `"country"` when two cities share a name) or `lat`/`lon`; `"view": "3d"` draws a globe. The map's data credit stays on screen.
+- A brand kit goes in `"brand"`: a logo file, colours and an optional font file. It sits on top of any style.
+- Custom style from a description or reference images: pick the closest built-in style, then write a style file that `extends` it with new tokens (and options). For images, run `monster styles colors <image>` for the main colours and look at the image yourself for mood and shapes. Name it after the look, never after a real brand, studio, game or creator; don't copy logos, characters or screens. Save it with `monster styles add <file>`, then `monster styles preview <id>` and check the key frames before using it.
 
 ## Steps
 

@@ -33,6 +33,8 @@ export async function stageAssets(spec, { baseDir, serveUrl, audio = null }) {
       if (layer.src) layer.src = await stage(layer.src);
     }
   }
+  if (out.brand?.logo) out.brand.logo = await stage(out.brand.logo);
+  if (out.brand?.font?.src) out.brand.font.src = await stage(out.brand.font.src);
   let stagedAudio = null;
   if (audio) {
     stagedAudio = { ...audio, voice: [], music: [], sfx: [] };

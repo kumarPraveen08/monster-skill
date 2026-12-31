@@ -16,7 +16,7 @@ import { composition, getBundle, startBrowser } from './engine.mjs';
 import { runFfmpeg } from './ffmpeg.mjs';
 import { prepareAudio, captionCues, toSrt, toVtt } from '../audio/narrate.mjs';
 import { stylesForSpec } from '../styles/catalog.mjs';
-import { applyStyles, sceneStyle } from '../../engine/lib/style.js';
+import { applyStyles, brandStyles, sceneStyle } from '../../engine/lib/style.js';
 
 /**
  * The browser's graphics backend. 2D-only videos use SwiftShader, which gave
@@ -52,7 +52,8 @@ export function qualityFor(timeline, draft) {
  * transition into it, and, during the outgoing transition, the next scene.
  */
 export function segmentKeys(spec, timeline, { engine, quality, assetHashes = {}, captions = [], styles = {} }) {
-  const common = { engine, quality, canvas: spec.canvas, defaults: spec.defaults ?? null, language: spec.language ?? null, fps: timeline.fps, w: timeline.width, h: timeline.height };
+  const brand = spec.brand ? { ...spec.brand, logoSha: assetHashes[spec.brand.logo] ?? null, fontSha: assetHashes[spec.brand.font?.src] ?? null } : null;
+  const common = { engine, quality, brand, canvas: spec.canvas, defaults: spec.defaults ?? null, language: spec.language ?? null, fps: timeline.fps, w: timeline.width, h: timeline.height };
   const assetsOf = (scene) => Object.fromEntries((scene?.layers ?? []).filter((l) => l.src).map((l) => [l.src, assetHashes[l.src] ?? null]));
   const cues = captions.length ? captionCues(captions) : [];
   return timeline.segments.map((seg, i) => {
@@ -135,7 +136,7 @@ export async function renderSpec(inputSpec, options = {}) {
   spec = resolvePlaces(spec).spec;
 
   // Styles load on demand from the catalog, checked by hash; they can set transitions, so apply them first.
-  const styles = stylesForSpec(spec);
+  const styles = brandStyles(stylesForSpec(spec), spec.brand);
   spec = applyStyles(spec, styles);
   const prepared = await prepareAudio(spec, { env, log, silent: options.silent });
   for (const w of prepared.warnings) log(`Note: ${w}`);
@@ -282,7 +283,7 @@ export async function renderSpec(inputSpec, options = {}) {
 export async function renderFramesTo(inputSpec, { baseDir = process.cwd(), frames, dir, env = process.env, scale = 1, sequence = false, narrationTimings = {}, gl, silent = false }) {
   let spec = resolvePlaces(inputSpec).spec;
   const { serveUrl } = await getBundle({ env });
-  const styles = stylesForSpec(spec);
+  const styles = brandStyles(stylesForSpec(spec), spec.brand);
   spec = applyStyles(spec, styles);
   const prepared = await prepareAudio(spec, { env, silent });
   const timings = { ...prepared.narrationTimings, ...narrationTimings };

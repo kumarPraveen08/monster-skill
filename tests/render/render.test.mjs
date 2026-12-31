@@ -165,3 +165,24 @@ test('a route between real places draws itself on a flat map and on a globe, wit
     assert.ok(light > 20, `${path.basename(file)}: no attribution text found`);
   }
 });
+
+test('a brand kit puts its logo, colours and font over any style', { skip }, async () => {
+  const dir = tmp();
+  const branded = loadSpecFile(path.join(EXAMPLES, 'branded.json'));
+  const fontFile = path.join(REPO_ROOT, 'node_modules', '@fontsource', 'noto-sans-devanagari', 'files', 'noto-sans-devanagari-devanagari-700-normal.woff2');
+  const withFont = { ...branded, brand: { ...branded.brand, font: { family: 'Brand Sans', src: fontFile } } };
+  const plain = { ...branded, brand: undefined };
+  const [b] = await renderFramesTo(branded, { baseDir: EXAMPLES, frames: [60], dir: path.join(dir, 'b'), scale: 0.5 });
+  const [p] = await renderFramesTo(plain, { baseDir: EXAMPLES, frames: [60], dir: path.join(dir, 'p'), scale: 0.5 });
+  const [f] = await renderFramesTo(withFont, { baseDir: EXAMPLES, frames: [60], dir: path.join(dir, 'f'), scale: 0.5 });
+  const img = decodePng(b);
+  const px = (x, y) => Array.from(img.data.slice((y * img.width + x) * img.channels, (y * img.width + x) * img.channels + 3));
+  // The brand's background replaces the style's, and its red logo sits in the top-right corner.
+  const near = (a, c, tol = 24) => a.every((v, i) => Math.abs(v - c[i]) <= tol);
+  assert.ok(near(px(5, Math.floor(img.height / 2)), [0x14, 0x21, 0x3d]), `background ${px(5, Math.floor(img.height / 2))}`);
+  let red = 0;
+  for (let y = 0; y < img.height * 0.3; y++) for (let x = Math.floor(img.width * 0.6); x < img.width; x++) if (near(px(x, y), [0xff, 0x5a, 0x5f], 30)) red++;
+  assert.ok(red > 200, `logo pixels: ${red}`);
+  assert.ok(frameDifference(b, p).mean > 3, 'the brand should change the frame');
+  assert.ok(frameDifference(b, f).mean > 0.05, 'the brand font should change the text');
+});

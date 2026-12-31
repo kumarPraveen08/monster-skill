@@ -61,6 +61,12 @@ Every frame is computed from the time alone, so any frame can render on its own 
 
 For previews and tests, `MONSTER_VOICE_PROVIDER=tone` uses an offline stand-in voice (a soft tone per word) with exact word timings.
 
+## Styles, maps and brand
+
+- `defaults.style` (or a scene's `style`) names a look from `monster styles`. Your own saved styles work the same way.
+- A `map` layer draws a route: `route` is 2 to 12 stops, each a city `name` (with `country` to choose between same-name cities) or `lat` and `lon`. `view` is `2d` (a flat map) or `3d` (a globe). Map data: Natural Earth, credited on screen.
+- `brand` lays a logo (`logo`, `logoPosition`, `logoSize`), colours (`colors.background`, `text`, `accent`, `muted`, `palette`) and a font (`font.family`, with `font.src` for a font file next to the spec) over any style. See `examples/branded.json`.
+
 ## Examples
 
 See [`examples/`](examples/): a 9:16 explainer, a 16:9 chart story, a 1:1 low-poly 3D clip and a narrated Hindi clip with captions.

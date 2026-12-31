@@ -71,6 +71,91 @@
       "items": {
         "$ref": "#/$defs/scene"
       }
+    },
+    "brand": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A brand kit applied on top of any style: logo, colours and font",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "logo": {
+          "type": "string",
+          "description": "A PNG, JPG, SVG or WebP file next to the spec, or an https URL"
+        },
+        "logoPosition": {
+          "enum": [
+            "top-left",
+            "top-right",
+            "bottom-left",
+            "bottom-right"
+          ],
+          "default": "top-right"
+        },
+        "logoSize": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 0.5,
+          "default": 0.14,
+          "description": "Logo width as a share of the frame's shorter side"
+        },
+        "logoOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1
+        },
+        "colors": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "$ref": "#/$defs/color"
+            },
+            "text": {
+              "$ref": "#/$defs/color"
+            },
+            "accent": {
+              "$ref": "#/$defs/color"
+            },
+            "muted": {
+              "$ref": "#/$defs/color"
+            },
+            "palette": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/color"
+              },
+              "maxItems": 12
+            }
+          }
+        },
+        "font": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "family"
+          ],
+          "properties": {
+            "family": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "src": {
+              "type": "string",
+              "description": "A .ttf, .otf, .woff or .woff2 file next to the spec; leave out for a font every system has"
+            },
+            "weight": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 900
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {

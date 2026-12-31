@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { readCatalog } from '../../src/styles/catalog.mjs';
+import { builtInCatalog } from '../../src/styles/catalog.mjs';
 import { GOLDEN_DIR, renderReference } from '../../src/styles/gate.mjs';
 import { browserMissing, frameDifference } from './helpers.mjs';
 
@@ -15,7 +15,7 @@ const skip = missing ? `render tests need the browser: ${missing}` : false;
 // A changed style moves far more than this; font smoothing on macOS and Windows moves a little.
 const LIMITS = { '2d': { mean: 2.5, over: 0.025 }, '3d': { mean: 3, over: 0.04 } };
 
-for (const style of readCatalog().styles) {
+for (const style of builtInCatalog().styles) {
   test(`${style.name} renders like its reference frames`, { skip }, async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), `style-${style.id}-`));
     const limit = style.kind === '2d' ? LIMITS['2d'] : LIMITS['3d'];
