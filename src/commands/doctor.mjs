@@ -37,10 +37,10 @@ export function runDoctor({ env = process.env } = {}) {
 
   results.push(check('Node packages', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
-    const require = createRequire(path.join(REPO_ROOT, 'package.json'));
     const missing = Object.entries(pkg.dependencies).filter(([name, version]) => {
       try {
-        return JSON.parse(fs.readFileSync(require.resolve(`${name}/package.json`), 'utf8')).version !== version;
+        // Read the installed package.json directly: some packages don't export it.
+        return JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'node_modules', ...name.split('/'), 'package.json'), 'utf8')).version !== version;
       } catch {
         return true;
       }
