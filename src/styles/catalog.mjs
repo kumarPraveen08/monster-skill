@@ -29,8 +29,8 @@ export function styleFileErrors(style) {
   return errors;
 }
 
-/** Rebuild styles/catalog.json from the style files. */
-export function buildCatalog() {
+/** The catalog the style files describe, without writing it. */
+export function catalogFromFiles() {
   const entries = fs
     .readdirSync(STYLES_DIR)
     .filter((f) => f.endsWith('.json') && !['catalog.json', 'style.schema.json'].includes(f))
@@ -43,7 +43,12 @@ export function buildCatalog() {
       if (`${s.id}.json` !== f) throw new Error(`${f}: the file name must be the style id`);
       return { id: s.id, name: s.name, family: s.family, kind: s.kind, lane: s.lane ?? 'full-web', tags: s.tags, mood: s.mood ?? null, aspects: s.aspects ?? ['9:16', '16:9', '1:1', '4:5'], license: s.license, version: s.version, extends: s.extends ?? null, description: s.description, sha256: sha(file) };
     });
-  const catalog = { version: 1, count: entries.length, styles: entries };
+  return { version: 1, count: entries.length, styles: entries };
+}
+
+/** Rebuild styles/catalog.json from the style files. */
+export function buildCatalog() {
+  const catalog = catalogFromFiles();
   fs.writeFileSync(CATALOG, `${JSON.stringify(catalog, null, 2)}\n`);
   return catalog;
 }
