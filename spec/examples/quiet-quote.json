@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "title": "Small steps",
+  "canvas": { "aspect": "4:5", "fps": 30, "safeArea": "generic" },
+  "defaults": { "style": "quiet-horizon-film" },
+  "scenes": [
+    { "id": "a", "duration": 3, "layers": [{ "id": "t", "type": "text", "text": "Small steps", "y": 0.36, "size": 0.08 }] },
+    { "id": "b", "duration": 3, "layers": [{ "id": "t", "type": "text", "text": "taken every day", "y": 0.36, "size": 0.07 }] },
+    { "id": "c", "duration": 3.5, "layers": [{ "id": "t", "type": "text", "text": "go a long way", "y": 0.36, "size": 0.07 }] }
+  ]
+}

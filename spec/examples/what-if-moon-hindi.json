@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "title": "अगर चाँद न होता?",
+  "language": "hi",
+  "canvas": { "aspect": "1:1", "fps": 30, "safeArea": "generic" },
+  "defaults": { "style": "cartoon-3d-what-if" },
+  "audio": { "captions": { "mode": "word", "position": "bottom" } },
+  "scenes": [
+    {
+      "id": "q",
+      "duration": "fit-to-narration",
+      "narration": "अगर चाँद न होता, तो क्या होता?",
+      "layers": [{ "id": "t", "type": "text", "text": "अगर चाँद न होता?", "y": 0.2, "size": 0.09 }]
+    },
+    {
+      "id": "night",
+      "duration": "fit-to-narration",
+      "narration": "रातें बहुत ज़्यादा अँधेरी होतीं।",
+      "layers": [{ "id": "t", "type": "text", "text": "अँधेरी रातें", "y": 0.2, "size": 0.08 }]
+    },
+    {
+      "id": "tides",
+      "duration": "fit-to-narration",
+      "narration": "समुद्र में ज्वार-भाटा बहुत छोटा होता।",
+      "layers": [{ "id": "t", "type": "text", "text": "छोटा ज्वार-भाटा", "y": 0.2, "size": 0.08 }]
+    },
+    {
+      "id": "end",
+      "duration": "fit-to-narration",
+      "narration": "तो अगली बार चाँद देखें, तो उसे धन्यवाद कहें!",
+      "layers": [{ "id": "t", "type": "text", "text": "धन्यवाद, चाँद!", "y": 0.2, "size": 0.09 }]
+    }
+  ]
+}
