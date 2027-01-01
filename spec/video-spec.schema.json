@@ -1227,8 +1227,7 @@
                 "kokoro",
                 "indic-parler",
                 "tone",
-                "openai",
-                "elevenlabs"
+                "openai"
               ]
             },
             "voice": {
