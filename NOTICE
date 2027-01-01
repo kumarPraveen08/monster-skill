@@ -1,7 +1,7 @@
 monster-skill third-party notices
 
-This repository's own code has no license chosen yet. The components below
-keep their own licenses.
+This repository's own code is under the MIT License (see LICENSE). The
+components below keep their own licenses.
 
 Downloaded at install time (pinned in install/manifest.json)
 - uv 0.11.32, Astral Software: MIT or Apache-2.0

@@ -4,7 +4,7 @@
   "private": true,
   "description": "A Claude Code skill that turns a plain request into a finished video in many styles.",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "bin": {
     "monster": "bin/monster.mjs"
   },
