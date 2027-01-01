@@ -21,7 +21,6 @@ jobs:
       MONSTER_HOME: ${{ github.workspace }}/../monster-home
       CLAUDE_SKILLS_DIR: ${{ github.workspace }}/../claude-skills
       MONSTER_VOICE_PROVIDER: tone
-      MONSTER_TEST_DIFF_DIR: ${{ github.workspace }}/../diffs
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,6 +34,8 @@ jobs:
       - run: node bin/monster.mjs install --skip-python
       - name: 3D checks, 10 runs
         shell: bash
+        env:
+          MONSTER_TEST_DIFF_DIR: ${{ runner.temp }}/diffs
         run: |
           fails=0
           for i in $(seq 1 10); do
@@ -48,5 +49,5 @@ jobs:
         if: failure()
         with:
           name: windows-3d-diffs
-          path: ${{ github.workspace }}/../diffs
+          path: ${{ runner.temp }}/diffs
           if-no-files-found: ignore
