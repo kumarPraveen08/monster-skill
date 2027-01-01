@@ -53,6 +53,7 @@ The spec format is described in [spec/README.md](spec/README.md). Each render al
 | `bin/monster.mjs` | The `monster` command line tool |
 | `src/` | Installer, doctor, uninstall and shared helpers |
 | `install/manifest.json` | Every download outside npm and uv, pinned with SHA-256 |
+| `examples/` | Five example videos and links to their specs |
 | `audio/` | Python project for voices and word timings (locked with uv) |
 | `engine/` | The Remotion composition: layers, animations, transitions, 3D |
 | `spec/` | The video spec schema, its docs and sample specs |

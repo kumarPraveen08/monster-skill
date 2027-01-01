@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "title": "From farm to cup",
+  "canvas": {
+    "aspect": "16:9",
+    "fps": 30,
+    "safeArea": "generic"
+  },
+  "defaults": {
+    "style": "paper-collage-explainer"
+  },
+  "audio": {
+    "captions": {
+      "mode": "phrase",
+      "position": "bottom"
+    }
+  },
+  "scenes": [
+    {
+      "id": "title",
+      "duration": "fit-to-narration",
+      "narration": "Your morning coffee travels a long way before it reaches your cup.",
+      "layers": [
+        {
+          "id": "t",
+          "type": "text",
+          "text": "From farm to cup",
+          "y": 0.32,
+          "size": 0.1
+        },
+        {
+          "id": "s",
+          "type": "text",
+          "text": "A coffee bean's journey",
+          "y": 0.48,
+          "size": 0.05,
+          "animations": [
+            {
+              "preset": "fade-in",
+              "start": 0.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grow",
+      "duration": "fit-to-narration",
+      "narration": "It starts as a red cherry on a hillside farm, picked by hand.",
+      "layers": [
+        {
+          "id": "who",
+          "type": "character",
+          "character": "guide",
+          "pose": "point",
+          "say": "Picked by hand!",
+          "x": 0.32,
+          "y": 0.62,
+          "width": 0.25,
+          "height": 0.45
+        },
+        {
+          "id": "t",
+          "type": "text",
+          "text": "Grown and picked",
+          "x": 0.68,
+          "y": 0.55,
+          "size": 0.07,
+          "width": 0.5
+        }
+      ]
+    },
+    {
+      "id": "route",
+      "duration": 5,
+      "narration": "Then the beans cross the ocean by ship, and go by road to a roaster.",
+      "layers": [
+        {
+          "id": "map",
+          "type": "map",
+          "route": [
+            {
+              "name": "Medellín"
+            },
+            {
+              "name": "Rotterdam"
+            },
+            {
+              "name": "Berlin",
+              "country": "Germany"
+            }
+          ]
+        },
+        {
+          "id": "t",
+          "type": "text",
+          "text": "Across the ocean",
+          "y": 0.1,
+          "size": 0.06
+        }
+      ]
+    },
+    {
+      "id": "roast",
+      "duration": "fit-to-narration",
+      "narration": "Roasting turns the green beans brown and brings out the flavour.",
+      "layers": [
+        {
+          "id": "t",
+          "type": "text",
+          "text": "Roasted",
+          "y": 0.3,
+          "size": 0.1
+        },
+        {
+          "id": "bars",
+          "type": "chart",
+          "chart": "bar",
+          "y": 0.62,
+          "width": 0.6,
+          "height": 0.35,
+          "data": [
+            {
+              "label": "Light",
+              "value": 3
+            },
+            {
+              "label": "Medium",
+              "value": 5
+            },
+            {
+              "label": "Dark",
+              "value": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cup",
+      "duration": "fit-to-narration",
+      "narration": "And finally, it's ground, brewed and poured. Enjoy!",
+      "layers": [
+        {
+          "id": "t",
+          "type": "text",
+          "text": "Enjoy your cup",
+          "y": 0.38,
+          "size": 0.1
+        }
+      ]
+    }
+  ]
+}

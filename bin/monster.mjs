@@ -3,7 +3,7 @@ import { install } from '../src/commands/install.mjs';
 import { doctor } from '../src/commands/doctor.mjs';
 import { uninstall } from '../src/commands/uninstall.mjs';
 import { parseArgs } from '../src/lib/ui.mjs';
-import { render, still, validate } from '../src/commands/video.mjs';
+import { newSpec, render, still, validate } from '../src/commands/video.mjs';
 import { voices } from '../src/commands/voices.mjs';
 import { styles } from '../src/commands/styles.mjs';
 
@@ -20,6 +20,8 @@ Usage: monster <command> [options]
   uninstall   List what monster-skill added, then remove it
                 --yes           don't ask before removing
 
+  new         A starter spec from a sentence, script or topic: narrated, captioned, styled
+                monster new "Walk ten minutes a day." [--style=id] [--language=hi] [--aspect=16:9] [--out=file.json]
   validate    Check a spec and explain any problems
                 monster validate spec.json [--json]
   preview     Fast low-res draft plus a strip of key frames
@@ -62,6 +64,9 @@ try {
       process.exitCode = res.left.length && res.removed.length ? 1 : 0;
       break;
     }
+    case 'new':
+      newSpec(positional, flags);
+      break;
     case 'validate':
       process.exitCode = validate(positional, flags).ok ? 0 : 1;
       break;

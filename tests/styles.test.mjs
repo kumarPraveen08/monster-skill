@@ -77,3 +77,15 @@ test('a palette comes out of an image, most common colour first', () => {
   assert.deepEqual(pal.map((p) => p.hex), ['#1428c8', '#fac80a']);
   assert.equal(Math.round(pal[0].share * 100), 70);
 });
+
+test('the skill file stays short and every family has its own guide, loaded only when used', () => {
+  const skillDir = path.join(STYLES_DIR, '..', 'skills', 'video');
+  const skill = fs.readFileSync(path.join(skillDir, 'SKILL.md'), 'utf8');
+  assert.ok(skill.split('\n').length < 80, `SKILL.md has ${skill.split('\n').length} lines`);
+  for (const family of engineFamilies()) {
+    const guide = path.join(skillDir, 'families', `${family}.md`);
+    assert.ok(fs.existsSync(guide), `no guide for ${family}`);
+    assert.ok(fs.readFileSync(guide, 'utf8').length < 1500, `${family}.md is long`);
+    assert.ok(!skill.includes(fs.readFileSync(guide, 'utf8').split('\n')[2]), `${family}.md is copied into SKILL.md`);
+  }
+});

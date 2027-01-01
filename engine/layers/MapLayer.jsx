@@ -154,7 +154,9 @@ const FlatMap = ({ layer, frame, box, colors, progress, font }) => {
 
 export const MapLayer = ({ layer, state, frame, defaults, sceneProgress, style }) => {
   const box = boxStyle(layer, state, frame, { defaultWidth: 1, defaultHeight: 1 });
-  const colors = useMemo(() => mapColors(style, defaults), [style, defaults]);
+  // Keyed by value: the defaults object is new on every frame, and the globe's texture follows these colours.
+  const colorKey = JSON.stringify(mapColors(style, defaults));
+  const colors = useMemo(() => JSON.parse(colorKey), [colorKey]);
   const view = layer.view ?? style?.options?.view ?? '2d';
   const font = `${defaults?.font ?? 'Inter'}, "Noto Sans Devanagari", sans-serif`;
   const s = shortSide(frame);

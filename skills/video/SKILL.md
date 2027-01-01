@@ -17,15 +17,16 @@ Voices are local. Kokoro speaks English and Hindi (about 860 MB with its package
 
 ## Styles and brand
 
-- `monster styles <words>` finds looks by mood or topic (for example `monster styles space explainer`); set `"defaults": { "style": "<id>" }`, or `"style"` on one scene. Only fetch a style's full file (`monster styles show <id>`) when you need its details.
+- `monster styles <words>` finds looks by mood or topic (for example `monster styles space explainer`) and prints each style's family; set `"defaults": { "style": "<id>" }`, or `"style"` on one scene.
+- Before writing scenes, read `families/<family>.md` (next to this file) for each family the video uses, and no others. Only fetch a style's full file (`monster styles show <id>`) when you need its details.
 - For a trip between places use a `map` layer: stops can be city names (`{ "name": "Agra" }`, add `"country"` when two cities share a name) or `lat`/`lon`; `"view": "3d"` draws a globe. The map's data credit stays on screen.
 - A brand kit goes in `"brand"`: a logo file, colours and an optional font file. It sits on top of any style.
 - Custom style from a description or reference images: pick the closest built-in style, then write a style file that `extends` it with new tokens (and options). For images, run `monster styles colors <image>` for the main colours and look at the image yourself for mood and shapes. Name it after the look, never after a real brand, studio, game or creator; don't copy logos, characters or screens. Save it with `monster styles add <file>`, then `monster styles preview <id>` and check the key frames before using it.
 
 ## Steps
 
-1. Read `<repo>/spec/README.md` for the format, and copy the closest file in `<repo>/spec/examples/` as a start.
-2. Write the spec next to where the user wants the video (default: `./videos/<name>.json`). Choose the aspect from the platform: 9:16 for reels and shorts, 16:9 for YouTube, 1:1 or 4:5 for feeds. Keep text short and large.
+1. Read `<repo>/spec/README.md` for the format. For a quick start, `monster new "<the user's sentence or script>" [--style=<id>] [--aspect=16:9] [--language=hi]` writes a narrated, captioned starter spec in the best-matching style; or copy the closest file in `<repo>/spec/examples/`.
+2. Write the spec next to where the user wants the video (default: `./videos/<name>.json`). Turn a topic into a short script first (about 2 to 3 words a second, up to 60 seconds), then give each scene real visuals: charts for numbers, a map for places, characters for steps. Choose the aspect from the platform: 9:16 for reels and shorts, 16:9 for YouTube, 1:1 or 4:5 for feeds. Keep text short and large.
 3. `monster validate <spec>`. Fix every problem it names, then validate again.
    For narration, give each scene `"narration"` and `"duration": "fit-to-narration"`; turn on `audio.captions` for captions. Ask for the user's own music file rather than downloading one.
 4. `monster preview <spec>`. It prints a strip of key frames (a PNG). Look at the strip, fix anything that reads badly (overlaps, text off screen, empty frames), and preview again.

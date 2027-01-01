@@ -13,7 +13,15 @@ const ease = (x) => 1 - (1 - Math.max(0, Math.min(1, x))) ** 3;
 const FOV = 40;
 
 // The world painted once onto an equirectangular texture: water, a light grid, land and borders.
+// Painted once per page and colour set; every frame after that reuses it.
+const textures = new Map();
 function worldTexture(colors) {
+  const key = JSON.stringify(colors);
+  if (!textures.has(key)) textures.set(key, paintWorld(colors));
+  return textures.get(key);
+}
+
+function paintWorld(colors) {
   const W = 2048;
   const H = 1024;
   const canvas = document.createElement('canvas');
