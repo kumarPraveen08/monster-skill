@@ -13,11 +13,22 @@ kokoro = [
     "en-core-web-sm",
     "torch>=2.4,<2.9",
     "huggingface-hub",
+    # Kokoro is tested with transformers 4; Pocket TTS's newer tokenizers still fit 4.5x.
+    "transformers>=4.46.1,<5",
 ]
 indic = [
     "parler-tts==0.2.3",
     "torch>=2.4,<2.9",
     "torchaudio>=2.4,<2.9",
+    "huggingface-hub",
+    # Parler-TTS needs this exact transformers, which can't share an environment with Pocket TTS.
+    "transformers==4.46.1",
+]
+pocket = [
+    "pocket-tts==4.0.1",
+    "torch>=2.5,<2.9",
+    # pocket-tts 4.0.1 calls an API that tokenizers 1.0 removed.
+    "tokenizers>=0.21,<1",
     "huggingface-hub",
 ]
 
@@ -25,8 +36,9 @@ indic = [
 dev = ["pytest", "ruff"]
 
 [tool.uv]
-# Both voices can live in one environment; transformers is held where Parler-TTS needs it.
-constraint-dependencies = ["transformers==4.46.1", "numba>=0.60", "llvmlite>=0.43", "librosa>=0.10", "numpy<2.3"]
+# Kokoro lives with either other voice; Parler-TTS and Pocket TTS need different transformers.
+constraint-dependencies = ["numba>=0.60", "llvmlite>=0.43", "librosa>=0.10", "numpy<2.3"]
+conflicts = [[{ extra = "indic" }, { extra = "pocket" }]]
 
 [tool.uv.sources]
 # CPU-only PyTorch on Linux and Windows (the default build pulls in gigabytes of GPU libraries).

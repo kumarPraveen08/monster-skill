@@ -134,3 +134,25 @@ def test_openai_base_url_must_be_https(monkeypatch):
         pass
     else:
         raise AssertionError("expected an https error")
+
+
+def test_pocket_voice_names_its_languages_and_the_install_step(tmp_path):
+    from monster_audio.providers import PocketProvider
+
+    assert PocketProvider.language_name("fr") == "french"
+    assert PocketProvider.language_name("en-GB") == "english"
+    try:
+        PocketProvider.language_name("hi")
+    except ProviderError as err:
+        assert "kokoro" in str(err)
+    else:
+        raise AssertionError("expected an unsupported-language error")
+    try:
+        import pocket_tts  # noqa: F401
+    except ImportError:
+        try:
+            get_provider("pocket").speak("Hello there", "", "en", tmp_path / "p.wav")
+        except ProviderError as err:
+            assert "monster voices install pocket" in str(err)
+        else:
+            raise AssertionError("expected a not-installed error")

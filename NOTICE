@@ -39,3 +39,8 @@ Takumi
 ------
 The fast engine paints frames with @takumi-rs/core (https://github.com/kane50613/takumi),
 licensed MIT OR Apache-2.0, installed from npm as a pinned dependency.
+
+Pocket TTS
+----------
+The optional pocket voice uses pocket-tts by Kyutai (https://github.com/kyutai-labs/pocket-tts), code
+licensed MIT, and downloads its model (CC BY 4.0) from Hugging Face after the user agrees.

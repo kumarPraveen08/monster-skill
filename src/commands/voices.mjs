@@ -21,7 +21,7 @@ export async function voices(positional, flags, { log = console.log, env = proce
   }
   if (sub === 'providers') {
     log('Local voices (no key needed; each downloads once, after you say yes):');
-    for (const [name, p] of Object.entries(VOICE_PACKS)) log(`  ${name}: ${p.languages}, ${p.size}, Apache-2.0${p.gated ? ', needs a Hugging Face token' : ''}${voiceInstalled(name, env) ? ' (installed)' : ''}`);
+    for (const [name, p] of Object.entries(VOICE_PACKS)) log(`  ${name}: ${p.languages}, ${p.size}, ${p.license}${p.gated ? ', needs a Hugging Face token' : ''}${voiceInstalled(name, env) ? ' (installed)' : ''}`);
     log('  tone: an offline test voice for previews and tests');
     log('Cloud voices (off until you add your own key and agree; the text is sent to the company):');
     const agreed = readAgreements(env);
@@ -32,14 +32,14 @@ export async function voices(positional, flags, { log = console.log, env = proce
     const name = positional[2];
     const pack = VOICE_PACKS[name];
     if (!pack) throw new Error(`Usage: monster voices install <${Object.keys(VOICE_PACKS).join('|')}>`);
-    const yes = flags.yes || (await ask(`Download the ${name} voice (${pack.size})?`));
+    const yes = flags.yes || (await ask(`Download the ${name} voice${flags.language ? ` for ${flags.language}` : ''} (${pack.size})?`));
     if (!yes) {
       log('Nothing downloaded.');
       return null;
     }
     const uv = toolStatus(loadManifest(), 'uv', env);
     if (!uv.ok) throw new Error('uv is not installed. Run: monster install');
-    await installVoice(name, { env, log, uvBin: uv.binPath });
+    await installVoice(name, { env, log, uvBin: uv.binPath, language: flags.language });
     return name;
   }
   if (sub === 'cloud') {

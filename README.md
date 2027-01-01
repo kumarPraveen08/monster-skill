@@ -10,7 +10,7 @@ It runs on your own computer, the voices are local, and nothing is ever uploaded
 
 - Explainers, reels, Shorts, quote videos, stat videos, map journeys and 3D stories, up to 60 seconds at 1080p.
 - In 15 original looks, or your own brand's logo, colours and font.
-- Narrated in English or Hindi, with word-by-word captions and `.srt` and `.vtt` files.
+- Narrated in English or Hindi (or French, German, Portuguese, Italian, Spanish and Dutch with Pocket TTS), with word-by-word captions and `.srt` and `.vtt` files.
 - In 9:16, 16:9, 1:1, 4:5 or any size, as MP4, WebM or GIF.
 - With a YouTube-ready thumbnail, a checked title, chapters and a description, plus Shorts cut from the same video.
 
@@ -86,12 +86,12 @@ The YouTube steps are built into this one skill: there is nothing extra to insta
 | `monster outliers collected.json` | Ranks videos by how far each beat its own channel |
 | `monster voice-file` | Sets up your voice file for scripts |
 | `monster styles [words]` | Lists and searches looks; `show`, `add`, `preview`, `colors`, `remove` |
-| `monster voices list \| providers \| install kokoro \| cloud openai` | The voice library, the local voice and the optional cloud voice |
+| `monster voices list \| providers \| install kokoro \| install pocket \| cloud openai` | The voice library, the local voices and the optional cloud voice |
 | `monster uninstall` | Lists what monster-skill added, asks, then removes it |
 
 ## Voices
 
-The default voice, Kokoro, runs on your computer and speaks English and Hindi. A second local Hindi voice, Indic Parler, speaks 20 more Indian languages. If you prefer OpenAI's voice, you can use it with your own key after a notice that says what is sent where. See [docs/voices.md](docs/voices.md).
+The default voice, Kokoro, runs on your computer and speaks English and Hindi. Pocket TTS, another local voice, speaks English and six European languages on any CPU (`monster voices install pocket`). Indic Parler speaks Hindi and 20 more Indian languages. If you prefer OpenAI's voice, you can use it with your own key after a notice that says what is sent where. See [docs/voices.md](docs/voices.md).
 
 ## Two ways to draw frames
 
@@ -133,4 +133,4 @@ CI runs lint, tests, a real install and `doctor` on macOS, Linux and Windows for
 
 ## Licensing
 
-monster-skill is under the [MIT License](LICENSE). Remotion is free for individuals and companies of up to 3 people; larger companies need a [Remotion company license](https://www.remotion.dev/license). The fast engine uses [Takumi](https://github.com/kane50613/takumi) (MIT or Apache-2.0). The YouTube tools in `youtube/` are from [youtube-agent-skill](https://github.com/Jakeschincariol/youtube-agent-skill) by Jake Schincariol, under the MIT License in `youtube/LICENSE`. Third-party notices are in [NOTICE](NOTICE).
+monster-skill is under the [MIT License](LICENSE). Remotion is free for individuals and companies of up to 3 people; larger companies need a [Remotion company license](https://www.remotion.dev/license). The fast engine uses [Takumi](https://github.com/kane50613/takumi) (MIT or Apache-2.0). The optional Pocket TTS voice is Kyutai's (code MIT, model CC BY 4.0). The YouTube tools in `youtube/` are from [youtube-agent-skill](https://github.com/Jakeschincariol/youtube-agent-skill) by Jake Schincariol, under the MIT License in `youtube/LICENSE`. Third-party notices are in [NOTICE](NOTICE).
