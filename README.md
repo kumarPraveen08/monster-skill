@@ -2,7 +2,7 @@
 
 A Claude Code skill that turns a plain request into a finished video in many styles, with voice and captions.
 
-> Status: milestone 6 (hardening and release). Everything for v1 works: install, `doctor`, `uninstall`, `monster new` from a sentence, rendering to MP4, WebM or GIF, local Kokoro voices for English and Hindi, captions, music that dips under the voice, 15 looks, map routes between real cities, a brand kit and your own saved styles.
+> Status: v1.0.0. Everything in v1 works: install, `doctor`, `uninstall`, `monster new` from a sentence, rendering to MP4, WebM or GIF, local Kokoro voices for English and Hindi, captions, music that dips under the voice, 15 looks, map routes between real cities, a brand kit and your own saved styles.
 
 Docs: [install](docs/install.md), [quick start](docs/quick-start.md), [styles](docs/styles.md), [voices](docs/voices.md), [troubleshooting](docs/troubleshooting.md), [benchmarks](docs/benchmarks.md), [examples](examples/README.md).
 
