@@ -1,0 +1,13 @@
+{
+  "id": "big-number-graph",
+  "name": "Big-Number Graph",
+  "version": "1.0.0",
+  "family": "minimal-line",
+  "kind": "2d",
+  "license": "Same as monster-skill; uses only Inter and Noto Sans Devanagari (OFL-1.1)",
+  "tags": ["graph", "data", "big-number", "minimal", "growth", "stats"],
+  "mood": "confident",
+  "description": "One line climbs across the frame with a dot on its tip while a big number counts up.",
+  "tokens": { "background": "#050505", "text": "#fafafa", "muted": "#3f3f46", "accent": "#22c55e", "font": "Inter", "weight": 800, "lineWeight": 0.004, "speed": 1, "transition": { "type": "fade", "duration": 0.4 }, "entrance": "rise" },
+  "options": { "graph": true }
+}

@@ -1,0 +1,413 @@
+{
+  "version": 1,
+  "count": 15,
+  "styles": [
+    {
+      "id": "big-number-graph",
+      "name": "Big-Number Graph",
+      "family": "minimal-line",
+      "kind": "2d",
+      "lane": "full-web",
+      "tags": [
+        "graph",
+        "data",
+        "big-number",
+        "minimal",
+        "growth",
+        "stats"
+      ],
+      "mood": "confident",
+      "aspects": [
+        "9:16",
+        "16:9",
+        "1:1",
+        "4:5"
+      ],
+      "license": "Same as monster-skill; uses only Inter and Noto Sans Devanagari (OFL-1.1)",
+      "version": "1.0.0",
+      "extends": null,
+      "description": "One line climbs across the frame with a dot on its tip while a big number counts up.",
+      "sha256": "dae9f40b68c2ed719226bc0ff31d8c64cefdcdab16db21541fd0aeba89b7dc6f"
+    },
+    {
+      "id": "blocky-avatar-world",
+      "name": "Blocky Avatar World",
+      "family": "voxel",
+      "kind": "3d",
+      "lane": "3d",
+      "tags": [
+        "blocky",
+        "avatar",
+        "game-world",
+        "3d",
+        "story",
+        "one-word-captions"
+      ],
+      "mood": "playful",
+      "aspects": [
+        "9:16",
+        "16:9",
+        "1:1",
+        "4:5"
+      ],
+      "license": "Same as monster-skill; original models built from simple shapes, no outside assets",
+      "version": "1.0.0",
+      "extends": null,
+      "description": "A blocky game-world story: blocky avatars walk across a block terrain while big one-word captions punch in with the voice.",
+      "sha256": "5d45d2f199edfc64ec5bd208907a19be363c437de7c4134a02f4575e946e319d"
+    },
+    {
+      "id": "cartoon-3d-what-if",
+      "name": "3D Cartoon What-If",
+      "family": "toon-3d",
+      "kind": "3d",
+      "lane": "3d",
+      "tags": [
+        "cartoon",
+        "3d",
+        "what-if",
+        "explainer",
+        "toon",
+        "voiceover"
+      ],
+      "mood": "curious",
+      "aspects": [
+        "9:16",
+        "16:9",
+        "1:1",
+        "4:5"
+      ],
+      "license": "Same as monster-skill; original models built from simple shapes, no outside assets",
+      "version": "1.0.0",
+      "extends": null,
+      "description": "A 3D cartoon what-if explainer: a round toon character bounces on a small world under drifting clouds, timed to a voiceover.",
+      "sha256": "d3aa76f2b27fa6a132b8052f99c4b07c79bc62f2d6d992415823e52c39e54c87"
+    },
+    {
+      "id": "exploded-breakdown",
+      "name": "Exploded Breakdown",
+      "family": "exploded",
+      "kind": "3d",
+      "lane": "3d",
+      "tags": [
+        "exploded-view",
+        "breakdown",
+        "3d",
+        "parts",
+        "labels",
+        "teardown"
+      ],
+      "mood": "technical",
+      "aspects": [
+        "9:16",
+        "16:9",
+        "1:1",
+        "4:5"
+      ],
+      "license": "Same as monster-skill; original models built from simple shapes, no outside assets",
+      "version": "1.0.0",
+      "extends": null,
+      "description": "Any object coming apart along one axis while the camera turns, with every part labelled. Part names are set per video.",
+      "sha256": "f20d80e21f2e6deb223e1ec54e55ff8fe417951e599eacf98268780d7c13e176"
+    },
+    {
+      "id": "flat-space-explainer",
+      "name": "Flat Space Explainer",
+      "family": "flat-vector",
+      "kind": "2d",
+      "lane": "full-web",
+      "tags": [
+        "space",
+        "flat",
+        "vector",
+        "explainer",
+        "planets",
+        "science"
+      ],
+      "mood": "curious",
+      "aspects": [
+        "9:16",
+        "16:9",
+        "1:1",
+        "4:5"
+      ],
+      "license": "Same as monster-skill; uses only Inter and Noto Sans Devanagari (OFL-1.1)",
+      "version": "1.0.0",
+      "extends": null,
+      "description": "Flat-vector space scenes with a deep gradient, twinkling stars, glowing planets that drift, and text on rounded label tags.",
+      "sha256": "82742f13816f3e5b66ab78768233ae6d9740c75ef4fa27fb6128498f851ede67"
+    },
+    {
+      "id": "life-sim",
+      "name": "Life Sim",
+      "family": "toon-3d",
+      "kind": "3d",
+      "lane": "3d",
+      "tags": [
+        "life-sim",
+        "house",
+        "cutaway",
+        "3d",
+        "characters",
+        "needs"
+      ],
+      "mood": "cosy",
+      "aspects": [
+        "9:16",
+        "16:9",
+        "1:1",
+        "4:5"
+      ],
+      "license": "Same as monster-skill; original models built from simple shapes, no outside assets",
+      "version": "1.0.0",
+      "extends": null,
+      "description": "A cutaway house seen from above at an angle, with toon characters moving between rooms and original need meters on screen.",
+      "sha256": "876903c9f36f0ae4ccc38d24dee103b66e43274444805d0a61e098c97e16b029"
+    },
+    {
+      "id": "line-art-growth",
+      "name": "Line-Art Growth",
+      "family": "line-art",
+      "kind": "2d",
+      "lane": "full-web",
+      "tags": [
+        "line-art",
+        "black-and-white",
+        "growth",
+        "minimal",
+        "tree",
+        "drawing"
+      ],
+      "mood": "thoughtful",
+      "aspects": [
+        "9:16",
+        "16:9",
+        "1:1",
+        "4:5"
+      ],
+      "license": "Same as monster-skill; uses only Inter and Noto Sans Devanagari (OFL-1.1)",
+      "version": "1.0.0",
+      "extends": null,
+      "description": "Black-and-white line art where one dot grows into a tree, branch by branch, while the words appear beside it.",
+      "sha256": "821e5d58d29ed0decb83f19ac6979d6bd2fa4c5c48a5aa3545efdedc10117daa"
+    },
+    {
+      "id": "low-poly-retro-3d",
+      "name": "Low-Poly Retro 3D",
+      "family": "retro-3d",
+      "kind": "3d",
+      "lane": "3d",
+      "tags": [
+        "low-poly",
+        "retro",
+        "3d",
+        "chunky-pixels",
+        "nostalgic",
+        "landscape"
+      ],
+      "mood": "nostalgic",
+      "aspects": [
+        "9:16",
+        "16:9",
+        "1:1",
+        "4:5"
+      ],
+      "license": "Same as monster-skill; original models built from simple shapes, no outside assets",
+      "version": "1.0.0",
+      "extends": null,
+      "description": "Early-console 3D: low-poly hills and a spinning gem, rendered small with chunky pixels, fog and an orbiting camera.",
+      "sha256": "f03bdeecf26f15a81bf8c82a24f0af0bbc2af2cfa4a73fe2aeed701e03fe957f"
+    },
+    {
+      "id": "map-route",
+      "name": "Map Route",
+      "family": "map-route",
+      "kind": "2d-3d",
+      "lane": "full-web",
+      "tags": [
+        "map",
+        "route",
+        "travel",
+        "journey",
+        "places",
+        "globe",
+        "geography"
+      ],
+      "mood": "adventurous",
+      "aspects": [
+        "9:16",
+        "16:9",
+        "1:1",
+        "4:5"
+      ],
+      "license": "Same as monster-skill; map data from Natural Earth (public domain); fonts Inter and Noto Sans Devanagari (OFL-1.1)",
+      "version": "1.0.0",
+      "extends": null,
+      "description": "A route between real places draws itself across a flat map or a globe, with pins and names popping in as the line reaches each stop.",
+      "sha256": "856e3b306b4689769d1ccfdae4ae035302d53d4d87912577cb0e4a2d5e5b3d0a"
+    },
+    {
+      "id": "minimal-line-motion",
+      "name": "Minimal Line Motion",
+      "family": "minimal-line",
+      "kind": "2d",
+      "lane": "full-web",
+      "tags": [
+        "minimal",
+        "line",
+        "dot",
+        "steps",
+        "calm",
+        "clean"
+      ],
+      "mood": "calm",
+      "aspects": [
+        "9:16",
+        "16:9",
+        "1:1",
+        "4:5"
+      ],
+      "license": "Same as monster-skill; uses only Inter and Noto Sans Devanagari (OFL-1.1)",
+      "version": "1.0.0",
+      "extends": null,
+      "description": "Thin-line steps along a baseline and one white dot that moves to the next step with each scene.",
+      "sha256": "1be014e754d0c0b5c6b1dd28f4980920c926167b5a421679e5d8aaab80715055"
+    },
+    {
+      "id": "paper-collage-explainer",
+      "name": "Paper Collage Explainer",
+      "family": "paper-collage",
+      "kind": "2d",
+      "lane": "full-web",
+      "tags": [
+        "paper",
+        "collage",
+        "explainer",
+        "handmade",
+        "yarn",
+        "highlighter"
+      ],
+      "mood": "playful",
+      "aspects": [
+        "9:16",
+        "16:9",
+        "1:1",
+        "4:5"
+      ],
+      "license": "Same as monster-skill; uses only Inter and Noto Sans Devanagari (OFL-1.1)",
+      "version": "1.0.0",
+      "extends": null,
+      "description": "Paper cut-outs on a textured sheet, a strand of yarn that pins itself across the scene, tape on the corners and highlighter swipes behind the words.",
+      "sha256": "096b7c655e5591157fea2c2430bebbc51d4834021108256b0ea49cf21e317d0b"
+    },
+    {
+      "id": "quiet-horizon-film",
+      "name": "Quiet Horizon Film",
+      "family": "horizon-film",
+      "kind": "2d",
+      "lane": "full-web",
+      "tags": [
+        "cinematic",
+        "calm",
+        "launch",
+        "horizon",
+        "film",
+        "slow"
+      ],
+      "mood": "calm",
+      "aspects": [
+        "9:16",
+        "16:9",
+        "1:1",
+        "4:5"
+      ],
+      "license": "Same as monster-skill; uses only Inter and Noto Sans Devanagari (OFL-1.1)",
+      "version": "1.0.0",
+      "extends": null,
+      "description": "A calm launch film: the horizon line stays fixed while each scene's world cuts past it, with letterbox bars, soft grain and spaced capitals.",
+      "sha256": "2fddce0e7edc2dea04f5cf01d57e56c7c5a26dafd0e0344c570e778a94916f0f"
+    },
+    {
+      "id": "retro-console-3d",
+      "name": "Retro Console 3D",
+      "family": "retro-3d",
+      "kind": "3d",
+      "lane": "3d",
+      "tags": [
+        "retro",
+        "game",
+        "3d",
+        "city",
+        "hud",
+        "early-2000s",
+        "car"
+      ],
+      "mood": "bold",
+      "aspects": [
+        "9:16",
+        "16:9",
+        "1:1",
+        "4:5"
+      ],
+      "license": "Same as monster-skill; original models built from simple shapes, no outside assets",
+      "version": "1.0.0",
+      "extends": null,
+      "description": "An early-2000s style 3D city with a chase camera, an original on-screen display (bars, counter, mini-map) and an objective-complete card at the end.",
+      "sha256": "126a35a0f53e2f618231368e144c5afba5a2951971742cd04574e27c14897fec"
+    },
+    {
+      "id": "stick-figure-explainer",
+      "name": "Stick-Figure Explainer",
+      "family": "stick-figure",
+      "kind": "2d",
+      "lane": "full-web",
+      "tags": [
+        "stick-figure",
+        "explainer",
+        "hand-drawn",
+        "character",
+        "notebook",
+        "funny"
+      ],
+      "mood": "friendly",
+      "aspects": [
+        "9:16",
+        "16:9",
+        "1:1",
+        "4:5"
+      ],
+      "license": "Same as monster-skill; uses only Inter and Noto Sans Devanagari (OFL-1.1)",
+      "version": "1.0.0",
+      "extends": null,
+      "description": "A hand-drawn stick-figure explainer on ruled notebook paper, with poses, speech bubbles and bold marker text. Pairs well with music and sound effects.",
+      "sha256": "c0ad321b587b3c429c2547dc80b02ca86544d6d6394ab015c98c57f6ce89b514"
+    },
+    {
+      "id": "voxel-build",
+      "name": "Voxel Build",
+      "family": "voxel",
+      "kind": "3d",
+      "lane": "3d",
+      "tags": [
+        "voxel",
+        "build",
+        "3d",
+        "blocks",
+        "construction",
+        "satisfying"
+      ],
+      "mood": "satisfying",
+      "aspects": [
+        "9:16",
+        "16:9",
+        "1:1",
+        "4:5"
+      ],
+      "license": "Same as monster-skill; original models built from simple shapes, no outside assets",
+      "version": "1.0.0",
+      "extends": null,
+      "description": "A voxel scene that builds itself block by block, each block dropping into place while the camera circles.",
+      "sha256": "4b45e4d272ef3c056ba78e1917b6dec2524dae53e144cbc06d5f26a4bf6a507a"
+    }
+  ]
+}

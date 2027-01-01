@@ -30,6 +30,7 @@ export function layout(env = process.env) {
     venv: path.join(home, 'venv'),
     models: path.join(home, 'models'),
     cache: path.join(home, 'cache'),
+    styles: path.join(home, 'styles'),
     downloads: path.join(home, 'downloads'),
     state: path.join(home, 'state.json'),
   };

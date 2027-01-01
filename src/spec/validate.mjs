@@ -3,7 +3,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
+import { resolvePlaces } from './places.mjs';
 import { REPO_ROOT } from '../lib/paths.mjs';
+import { readCatalog } from '../styles/catalog.mjs';
 
 export const SCHEMA_PATH = path.join(REPO_ROOT, 'spec', 'video-spec.schema.json');
 export const V1_MAX_SECONDS = 60;
@@ -128,7 +130,6 @@ function logicErrors(spec, { baseDir } = {}) {
       }
       if (layer.start != null && layer.end != null && layer.end <= layer.start) errors.push(format(spec, `${lp}/end`, `must be after "start" (${layer.start}s)`));
       if (dur != null && layer.start != null && layer.start >= dur) errors.push(format(spec, `${lp}/start`, `is at or after the end of the scene (${dur}s), so the layer never shows`));
-      if (['map', 'character'].includes(layer.type)) warnings.push(format(spec, lp, `${layer.type} layers are not rendered yet; they arrive with the styles that use them`).message);
       if (baseDir) {
         for (const key of ['src', 'csv']) {
           const v = layer[key];
@@ -151,6 +152,31 @@ function logicErrors(spec, { baseDir } = {}) {
   }
   const ids = (spec.audio?.tracks ?? []).map((t) => t.id);
   if (new Set(ids).size !== ids.length) errors.push(format(spec, '/audio/tracks', 'have repeated ids; each track id must be unique'));
+  let catalog = null;
+  const styleIds = (ref) => ref?.split('@')[0];
+  for (const [si, scene] of spec.scenes.entries()) {
+    const ref = scene.style;
+    if (!ref) continue;
+    catalog ??= readCatalog();
+    if (!catalog.styles.some((s) => s.id === styleIds(ref))) errors.push(format(spec, `/scenes/${si}/style`, `names a style that doesn't exist: "${ref}". See the list with: monster styles`));
+  }
+  if (spec.defaults?.style) {
+    catalog ??= readCatalog();
+    if (!catalog.styles.some((s) => s.id === styleIds(spec.defaults.style))) errors.push(format(spec, '/defaults/style', `names a style that doesn't exist: "${spec.defaults.style}". See the list with: monster styles`));
+  }
+  const brand = spec.brand;
+  if (brand?.logo && baseDir && !/^https:\/\//.test(brand.logo)) {
+    if (!fs.existsSync(path.resolve(baseDir, brand.logo))) errors.push(format(spec, '/brand/logo', `points to a file that doesn't exist: ${path.resolve(baseDir, brand.logo)}`));
+    else if (!/\.(png|jpe?g|svg|webp)$/i.test(brand.logo)) errors.push(format(spec, '/brand/logo', 'must be a PNG, JPG, SVG or WebP file'));
+  }
+  if (brand?.font?.src && baseDir) {
+    if (/^https:\/\//.test(brand.font.src)) errors.push(format(spec, '/brand/font/src', 'must be a font file next to the spec, so the video looks the same every time'));
+    else if (!fs.existsSync(path.resolve(baseDir, brand.font.src))) errors.push(format(spec, '/brand/font/src', `points to a file that doesn't exist: ${path.resolve(baseDir, brand.font.src)}`));
+    else if (!/\.(ttf|otf|woff2?)$/i.test(brand.font.src)) errors.push(format(spec, '/brand/font/src', 'must be a .ttf, .otf, .woff or .woff2 file'));
+  }
+  const placeCheck = resolvePlaces(spec);
+  errors.push(...placeCheck.errors);
+  warnings.push(...placeCheck.notes);
   const fixed = spec.scenes.reduce((s, sc) => s + (typeof sc.duration === 'number' ? sc.duration : 0), 0);
   if (fixed > V1_MAX_SECONDS) warnings.push(`The video is ${fixed.toFixed(1)}s long; v1 is tested for videos up to ${V1_MAX_SECONDS}s.`);
   return { errors, warnings };

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "title": "Branded sample",
+  "canvas": { "aspect": "9:16", "fps": 30, "safeArea": "shorts" },
+  "defaults": { "style": "flat-space-explainer" },
+  "brand": {
+    "name": "Sample Co",
+    "logo": "assets/sample-logo.svg",
+    "logoPosition": "top-right",
+    "colors": { "background": "#14213d", "text": "#ffffff", "accent": "#ff5a5f", "palette": ["#ff5a5f", "#fca311", "#e5e5e5"] }
+  },
+  "scenes": [
+    { "id": "hello", "duration": 2.5, "layers": [{ "type": "text", "text": "Our year in numbers", "y": 0.35, "size": 0.08 }] },
+    { "id": "number", "duration": 3, "style": "minimal-line-motion", "layers": [{ "type": "chart", "chart": "big-number", "data": [{ "value": 1200 }], "suffix": " customers", "y": 0.35 }] }
+  ]
+}

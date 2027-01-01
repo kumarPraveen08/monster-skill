@@ -2,12 +2,13 @@ import React from 'react';
 import { AbsoluteFill, Freeze } from 'remotion';
 import { Video } from './Video.jsx';
 import { resolveTimeline } from './lib/timeline.js';
+import { applyStyles } from './lib/style.js';
 
 export const STRIP_SCALE = 0.25;
 export const STRIP_GAP = 8;
 
-export function stripLayout(spec, frames, narrationTimings) {
-  const tl = resolveTimeline(spec, { narrationTimings });
+export function stripLayout(spec, frames, narrationTimings, styles) {
+  const tl = resolveTimeline(applyStyles(spec, styles), { narrationTimings });
   const cols = Math.min(frames.length, tl.width > tl.height ? 4 : 6);
   const rows = Math.ceil(frames.length / cols);
   const cw = Math.round(tl.width * STRIP_SCALE);
@@ -17,8 +18,8 @@ export function stripLayout(spec, frames, narrationTimings) {
 }
 
 // A contact sheet: the video frozen at each key frame, side by side, in one image.
-export const Strip = ({ spec, frames, narrationTimings, captions }) => {
-  const { tl, cols, cw, ch } = stripLayout(spec, frames, narrationTimings);
+export const Strip = ({ spec, styles, frames, narrationTimings, captions }) => {
+  const { tl, cols, cw, ch } = stripLayout(spec, frames, narrationTimings, styles);
   return (
     <AbsoluteFill style={{ background: '#ffffff' }}>
       {frames.map((f, i) => (
@@ -35,7 +36,7 @@ export const Strip = ({ spec, frames, narrationTimings, captions }) => {
         >
           <div style={{ width: tl.width, height: tl.height, transform: `scale(${STRIP_SCALE})`, transformOrigin: '0 0', position: 'relative' }}>
             <Freeze frame={f}>
-              <Video spec={spec} narrationTimings={narrationTimings} captions={captions} silent />
+              <Video spec={spec} styles={styles} narrationTimings={narrationTimings} captions={captions} silent />
             </Freeze>
           </div>
         </div>

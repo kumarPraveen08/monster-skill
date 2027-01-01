@@ -5,8 +5,40 @@ description = "Voice, word timing and audio tools for monster-skill"
 requires-python = ">=3.12,<3.13"
 dependencies = []
 
+[project.optional-dependencies]
+# Local voices. Each one downloads its model once, after the person says yes.
+kokoro = [
+    "kokoro==0.9.4",
+    "misaki[en]>=0.9.4",
+    "en-core-web-sm",
+    "torch>=2.4,<2.9",
+    "huggingface-hub",
+]
+indic = [
+    "parler-tts==0.2.3",
+    "torch>=2.4,<2.9",
+    "torchaudio>=2.4,<2.9",
+    "huggingface-hub",
+]
+
 [dependency-groups]
 dev = ["pytest", "ruff"]
+
+[tool.uv]
+# Both voices can live in one environment; transformers is held where Parler-TTS needs it.
+constraint-dependencies = ["transformers==4.46.1", "numba>=0.60", "llvmlite>=0.43", "librosa>=0.10", "numpy<2.3"]
+
+[tool.uv.sources]
+# CPU-only PyTorch on Linux and Windows (the default build pulls in gigabytes of GPU libraries).
+torch = [{ index = "pytorch-cpu", marker = "sys_platform != 'darwin'" }]
+torchaudio = [{ index = "pytorch-cpu", marker = "sys_platform != 'darwin'" }]
+# spaCy's small English model, pinned to one release file; uv.lock records its hash.
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [build-system]
 requires = ["hatchling"]

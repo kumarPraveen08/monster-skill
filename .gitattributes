@@ -1,0 +1,4 @@
+# Keep text files byte-identical on every system: style hashes and reference checks depend on it.
+* text=auto eol=lf
+*.png binary
+*.wav binary

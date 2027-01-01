@@ -141,8 +141,23 @@ class KokoroProvider(Provider):
     languages = ("en", "en-US", "en-GB", "hi")
     repo = "hexgrad/Kokoro-82M"
 
+    downloads = (
+        (
+            "hexgrad/Kokoro-82M",
+            [
+                "config.json",
+                "kokoro-v1_0.pth",
+                "voices/af_heart.pt",
+                "voices/am_michael.pt",
+                "voices/bf_emma.pt",
+                "voices/hf_alpha.pt",
+                "voices/hm_omega.pt",
+            ],
+        ),
+    )
+
     def model_info(self) -> dict:
-        return {"name": self.name, "repo": self.repo, "download_bytes": 360_000_000, "license": "Apache-2.0"}
+        return {"name": self.name, "repo": self.repo, "download_bytes": 340_000_000, "license": "Apache-2.0"}
 
     def speak(self, text: str, voice: str, language: str, out_wav: Path) -> Speech:
         os.environ.setdefault("HF_HOME", str(models_dir() / "hf"))
@@ -166,13 +181,22 @@ class KokoroProvider(Provider):
         for result in pipe(text, voice=voice, speed=1):
             audio = result.audio.numpy().tolist() if result.audio is not None else []
             for tok in result.tokens or []:
-                if tok.start_ts is not None and tok.end_ts is not None and tok.text.strip():
-                    words.append(
-                        Word(tok.text, round(offset + tok.start_ts, 3), round(offset + tok.end_ts, 3))
-                    )
+                if tok.start_ts is None or tok.end_ts is None or not tok.text.strip():
+                    continue
+                end = round(offset + tok.end_ts, 3)
+                if words and re.fullmatch(r"[^\w\s]+", tok.text):
+                    # Punctuation belongs to the word before it.
+                    words[-1] = Word(words[-1].text + tok.text, words[-1].start, end)
+                else:
+                    words.append(Word(tok.text, round(offset + tok.start_ts, 3), end))
             samples.extend(audio)
             offset += len(audio) / rate
         write_wav(out_wav, samples, rate)
+        if not words:
+            # Kokoro gives no timings for some languages (Hindi): align the text to the audio.
+            from monster_audio.align import align_file  # noqa: PLC0415
+
+            words = [Word(w, a, b) for w, a, b in align_file(text, out_wav)]
         return Speech(
             str(out_wav), rate, round(len(samples) / rate, 3), words, self.name, self.repo, voice, language
         )
@@ -187,6 +211,19 @@ class IndicParlerProvider(Provider):
     name = "indic-parler"
     languages = ("hi", "bn", "ta", "te", "mr", "ur", "gu", "kn", "ml", "pa", "or", "as")
     repo = "ai4bharat/indic-parler-tts"
+    downloads = (
+        ("ai4bharat/indic-parler-tts", None),
+        (
+            "google/flan-t5-large",
+            [
+                "config.json",
+                "tokenizer.json",
+                "tokenizer_config.json",
+                "special_tokens_map.json",
+                "spiece.model",
+            ],
+        ),
+    )
 
     def model_info(self) -> dict:
         return {
@@ -222,9 +259,31 @@ class IndicParlerProvider(Provider):
         samples = audio.cpu().numpy().squeeze().tolist()
         rate = model.config.sampling_rate
         write_wav(out_wav, samples, rate)
+        from monster_audio.align import align_file  # noqa: PLC0415
+
+        words = [Word(w, a, b) for w, a, b in align_file(text, out_wav)]
         return Speech(
-            str(out_wav), rate, round(len(samples) / rate, 3), [], self.name, self.repo, voice, language
+            str(out_wav), rate, round(len(samples) / rate, 3), words, self.name, self.repo, voice, language
         )
+
+
+def fetch(name: str) -> list[str]:
+    """Download a provider's model files into MONSTER_HOME/models/hf. Callers ask the person first."""
+    provider = PROVIDERS[name]
+    downloads = getattr(provider, "downloads", ())
+    if not downloads:
+        return []
+    os.environ["HF_HOME"] = str(models_dir() / "hf")
+    os.environ.pop("HF_HUB_OFFLINE", None)
+    # Plain HTTPS downloads from the CDN, not the Xet transfer protocol, which needs another host.
+    os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
+    try:
+        from huggingface_hub import snapshot_download  # noqa: PLC0415
+    except ImportError as err:
+        raise ProviderError(
+            f"The {name} voice packages are not installed. Run: monster voices install {name}"
+        ) from err
+    return [snapshot_download(repo, allow_patterns=files) for repo, files in downloads]
 
 
 PROVIDERS: dict[str, type[Provider]] = {

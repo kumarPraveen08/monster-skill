@@ -23,3 +23,8 @@ Fonts (locked in package-lock.json, used in rendered videos)
 
 Assets
 - None yet. Every font, sound and image added later must be listed here with its license.
+
+Map data
+  engine/data/world.json and engine/data/places.json are built from Natural Earth
+  (https://www.naturalearthdata.com), which is in the public domain. Rebuild them
+  with scripts/build-map-data.mjs; the source files are pinned by SHA-256 there.

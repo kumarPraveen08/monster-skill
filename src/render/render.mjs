@@ -9,21 +9,27 @@ import path from 'node:path';
 import { renderFrames, renderMedia, renderStill } from '@remotion/renderer';
 import { layout } from '../lib/paths.mjs';
 import { validateSpec } from '../spec/validate.mjs';
+import { resolvePlaces } from '../spec/places.mjs';
 import { resolveTimeline } from '../../engine/lib/timeline.js';
 import { stageAssets } from './assets.mjs';
-import { composition, getBundle, startBrowser } from './engine.mjs';
+import { composition, getBundle, RENDER_TIMEOUT, startBrowser } from './engine.mjs';
 import { runFfmpeg } from './ffmpeg.mjs';
 import { prepareAudio, captionCues, toSrt, toVtt } from '../audio/narrate.mjs';
+import { stylesForSpec } from '../styles/catalog.mjs';
+import { applyStyles, brandStyles, sceneStyle } from '../../engine/lib/style.js';
 
 /**
  * The browser's graphics backend. 2D-only videos use SwiftShader, which gave
  * identical frames in every run; videos with 3D need WebGL, so they use ANGLE
  * on SwiftShader ("swangle"), or the graphics card when MONSTER_GL=angle.
  */
-export function pickGl(spec, { gl, env = process.env } = {}) {
+export function pickGl(spec, { gl, env = process.env, styles = {} } = {}) {
   if (gl) return gl;
   if (env.MONSTER_GL) return env.MONSTER_GL;
-  const has3d = spec.scenes.some((s) => (s.layers ?? []).some((l) => l.type === 'model3d'));
+  const mapView = (l) => l.view ?? (Object.values(styles).find((st) => st.family === 'map-route')?.options?.view ?? '2d');
+  const has3d =
+    Object.values(styles).some((st) => st.kind === '3d') ||
+    spec.scenes.some((s) => (s.layers ?? []).some((l) => l.type === 'model3d' || (l.type === 'map' && mapView(l) === '3d')));
   return has3d ? 'swangle' : 'swiftshader';
 }
 
@@ -45,8 +51,9 @@ export function qualityFor(timeline, draft) {
  * One cache key per segment. A segment's frames depend on its scene, the
  * transition into it, and, during the outgoing transition, the next scene.
  */
-export function segmentKeys(spec, timeline, { engine, quality, assetHashes = {}, captions = [] }) {
-  const common = { engine, quality, canvas: spec.canvas, defaults: spec.defaults ?? null, language: spec.language ?? null, fps: timeline.fps, w: timeline.width, h: timeline.height };
+export function segmentKeys(spec, timeline, { engine, quality, assetHashes = {}, captions = [], styles = {} }) {
+  const brand = spec.brand ? { ...spec.brand, logoSha: assetHashes[spec.brand.logo] ?? null, fontSha: assetHashes[spec.brand.font?.src] ?? null } : null;
+  const common = { engine, quality, brand, canvas: spec.canvas, defaults: spec.defaults ?? null, language: spec.language ?? null, fps: timeline.fps, w: timeline.width, h: timeline.height };
   const assetsOf = (scene) => Object.fromEntries((scene?.layers ?? []).filter((l) => l.src).map((l) => [l.src, assetHashes[l.src] ?? null]));
   const cues = captions.length ? captionCues(captions) : [];
   return timeline.segments.map((seg, i) => {
@@ -66,6 +73,8 @@ export function segmentKeys(spec, timeline, { engine, quality, assetHashes = {},
       nextFrames: next ? timeline.scenes[i + 1].frames : null,
       assets: { ...assetsOf(spec.scenes[i]), ...assetsOf(next) },
       captions: shownCues.length ? { cues: shownCues, cfg: spec.audio?.captions ?? null, start: from } : null,
+      style: sceneStyle(spec, spec.scenes[i], styles),
+      nextStyle: next ? sceneStyle(spec, next, styles) : null,
     };
     return crypto.createHash('sha256').update(stableStringify(parts)).digest('hex').slice(0, 32);
   });
@@ -138,7 +147,11 @@ export async function renderSpec(inputSpec, options = {}) {
     throw err;
   }
   for (const w of check.warnings) log(`Note: ${w}`);
+  spec = resolvePlaces(spec).spec;
 
+  // Styles load on demand from the catalog, checked by hash; they can set transitions, so apply them first.
+  const styles = brandStyles(stylesForSpec(spec), spec.brand);
+  spec = applyStyles(spec, styles);
   const prepared = await prepareAudio(spec, { env, log, silent: options.silent });
   for (const w of prepared.warnings) log(`Note: ${w}`);
   narrationTimings = { ...prepared.narrationTimings, ...narrationTimings };
@@ -151,8 +164,8 @@ export async function renderSpec(inputSpec, options = {}) {
   const { serveUrl, version } = await getBundle({ env, log });
   const { spec: staged, assetHashes, audio } = await stageAssets(spec, { baseDir, serveUrl, audio: prepared.audio });
   audio.total = timeline.seconds;
-  const inputProps = { spec: staged, narrationTimings, audio, captions, silent: true };
-  const keys = segmentKeys(spec, timeline, { engine: `${version}:${pickGl(spec, { gl: options.gl, env })}`, quality, assetHashes, captions });
+  const inputProps = { spec: staged, styles, narrationTimings, audio, captions, silent: true };
+  const keys = segmentKeys(spec, timeline, { engine: `${version}:${pickGl(spec, { gl: options.gl, env, styles })}`, quality, assetHashes, captions, styles });
   const cacheDir = options.sceneCacheDir ?? path.join(layout(env).cache, 'scenes');
   await fsp.mkdir(cacheDir, { recursive: true });
   const segFile = (k) => path.join(cacheDir, `${k}.mp4`);
@@ -160,7 +173,7 @@ export async function renderSpec(inputSpec, options = {}) {
   const outBase = (out ?? path.join(baseDir, 'out', `${(spec.title ?? 'video').replace(/[^\w-]+/g, '-').toLowerCase() || 'video'}${draft ? '-draft' : ''}.mp4`)).replace(/\.(mp4|webm|gif)$/i, '');
   await fsp.mkdir(path.dirname(outBase), { recursive: true });
 
-  const gl = pickGl(spec, { gl: options.gl, env });
+  const gl = pickGl(spec, { gl: options.gl, env, styles });
   const { browser, executable, chromiumOptions } = await startBrowser({ env, gl });
   try {
     const comp = await composition({ serveUrl, inputProps, browser, executable, chromiumOptions });
@@ -199,7 +212,7 @@ export async function renderSpec(inputSpec, options = {}) {
           renderFrames({
             composition: comp, serveUrl, inputProps, outputDir: framesDir, imageFormat: 'png', scale: quality.scale,
             frameRange: [chunk.from, chunk.to - 1], concurrency: 1, puppeteerInstance: laneB, browserExecutable: executable,
-            chromiumOptions, onStart: () => {}, onFrameUpdate: () => {}, logLevel: 'error',
+            chromiumOptions, onStart: () => {}, onFrameUpdate: () => {}, logLevel: 'error', timeoutInMilliseconds: RENDER_TIMEOUT,
           }),
         );
         const files = fs.readdirSync(framesDir).filter((f) => f.endsWith('.png')).sort();
@@ -233,7 +246,7 @@ export async function renderSpec(inputSpec, options = {}) {
       const wav = `${outBase}.audio.wav`;
       const audioProps = { ...inputProps, silent: false };
       const audioComp = await composition({ serveUrl, inputProps: audioProps, browser, executable, chromiumOptions });
-      await renderMedia({ composition: audioComp, serveUrl, codec: 'wav', inputProps: audioProps, outputLocation: wav, puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, overwrite: true, logLevel: 'error' });
+      await renderMedia({ composition: audioComp, serveUrl, codec: 'wav', inputProps: audioProps, outputLocation: wav, puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, overwrite: true, logLevel: 'error', timeoutInMilliseconds: RENDER_TIMEOUT });
       await runFfmpeg(['-y', '-f', 'concat', '-safe', '0', '-i', list, '-i', wav, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', mp4]);
       await fsp.rm(wav, { force: true });
     }
@@ -250,14 +263,14 @@ export async function renderSpec(inputSpec, options = {}) {
 
     const cover = `${outBase}.cover.jpg`;
     const coverFrame = keyFrames(timeline)[0];
-    await renderStill({ composition: comp, serveUrl, inputProps, frame: coverFrame, output: cover, imageFormat: 'jpeg', jpegQuality: 85, scale: quality.scale, puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, overwrite: true, logLevel: 'error' });
+    await renderStill({ composition: comp, serveUrl, inputProps, frame: coverFrame, output: cover, imageFormat: 'jpeg', jpegQuality: 85, scale: quality.scale, puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, overwrite: true, logLevel: 'error', timeoutInMilliseconds: RENDER_TIMEOUT });
 
     let strip = null;
     if (options.strip ?? draft) {
       strip = `${outBase}.strip.png`;
-      const stripProps = { spec: staged, frames: keyFrames(timeline), narrationTimings, captions };
+      const stripProps = { spec: staged, styles, frames: keyFrames(timeline), narrationTimings, captions };
       const stripComp = await composition({ serveUrl, inputProps: stripProps, browser, executable, chromiumOptions, id: 'MonsterStrip' });
-      await renderStill({ composition: stripComp, serveUrl, inputProps: stripProps, frame: 0, output: strip, imageFormat: 'png', puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, overwrite: true, logLevel: 'error' });
+      await renderStill({ composition: stripComp, serveUrl, inputProps: stripProps, frame: 0, output: strip, imageFormat: 'png', puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, overwrite: true, logLevel: 'error', timeoutInMilliseconds: RENDER_TIMEOUT });
     }
 
     return {
@@ -283,24 +296,27 @@ export async function renderSpec(inputSpec, options = {}) {
 }
 
 /** Render single frames as PNG files (used by tests and the still command). */
-export async function renderFramesTo(spec, { baseDir = process.cwd(), frames, dir, env = process.env, scale = 1, sequence = false, narrationTimings = {}, gl, silent = false }) {
+export async function renderFramesTo(inputSpec, { baseDir = process.cwd(), frames, dir, env = process.env, scale = 1, sequence = false, narrationTimings = {}, gl, silent = false }) {
+  let spec = resolvePlaces(inputSpec).spec;
   const { serveUrl } = await getBundle({ env });
+  const styles = brandStyles(stylesForSpec(spec), spec.brand);
+  spec = applyStyles(spec, styles);
   const prepared = await prepareAudio(spec, { env, silent });
   const timings = { ...prepared.narrationTimings, ...narrationTimings };
   const { spec: staged } = await stageAssets(spec, { baseDir, serveUrl });
-  const inputProps = { spec: staged, narrationTimings: timings, captions: prepared.captions, silent: true };
-  const { browser, executable, chromiumOptions } = await startBrowser({ env, gl: pickGl(spec, { gl, env }) });
+  const inputProps = { spec: staged, styles, narrationTimings: timings, captions: prepared.captions, silent: true };
+  const { browser, executable, chromiumOptions } = await startBrowser({ env, gl: pickGl(spec, { gl, env, styles }) });
   try {
     const comp = await composition({ serveUrl, inputProps, browser, executable, chromiumOptions });
     await fsp.mkdir(dir, { recursive: true });
     if (sequence) {
-      await renderFrames({ composition: comp, serveUrl, inputProps, outputDir: dir, imageFormat: 'png', scale, puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, onStart: () => {}, onFrameUpdate: () => {}, logLevel: 'error', frameRange: frames ? [Math.min(...frames), Math.max(...frames)] : null });
+      await renderFrames({ composition: comp, serveUrl, inputProps, outputDir: dir, imageFormat: 'png', scale, puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, onStart: () => {}, onFrameUpdate: () => {}, logLevel: 'error', timeoutInMilliseconds: RENDER_TIMEOUT, frameRange: frames ? [Math.min(...frames), Math.max(...frames)] : null });
       return fs.readdirSync(dir).filter((f) => f.endsWith('.png')).sort().map((f) => path.join(dir, f));
     }
     const files = [];
     for (const f of frames) {
       const file = path.join(dir, `still-${f}.png`);
-      await renderStill({ composition: comp, serveUrl, inputProps, frame: f, output: file, imageFormat: 'png', scale, puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, overwrite: true, logLevel: 'error' });
+      await renderStill({ composition: comp, serveUrl, inputProps, frame: f, output: file, imageFormat: 'png', scale, puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, overwrite: true, logLevel: 'error', timeoutInMilliseconds: RENDER_TIMEOUT });
       files.push(file);
     }
     return files;

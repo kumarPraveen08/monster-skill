@@ -1,0 +1,14 @@
+{
+  "id": "voxel-build",
+  "name": "Voxel Build",
+  "version": "1.0.0",
+  "family": "voxel",
+  "kind": "3d",
+  "lane": "3d",
+  "license": "Same as monster-skill; original models built from simple shapes, no outside assets",
+  "tags": ["voxel", "build", "3d", "blocks", "construction", "satisfying"],
+  "mood": "satisfying",
+  "description": "A voxel scene that builds itself block by block, each block dropping into place while the camera circles.",
+  "tokens": { "background": "#f0f9ff", "background2": "#bae6fd", "text": "#0f172a", "muted": "#64748b", "accent": "#b91c1c", "font": "Inter", "weight": 900, "speed": 1, "transition": { "type": "fade", "duration": 0.4 }, "entrance": "drop" },
+  "options": { "mode": "build" }
+}

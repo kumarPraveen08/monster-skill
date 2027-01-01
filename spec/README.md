@@ -55,11 +55,17 @@ Every frame is computed from the time alone, so any frame can render on its own 
 ## Narration, captions and music
 
 - Give a scene `"narration": "..."` and `"duration": "fit-to-narration"`, and the scene lasts as long as its voice line (plus a short lead-in and pause).
-- `audio.narrator` picks the voice for the whole video: a saved voice name (`monster voices add ...`) or `{ "provider": "kokoro", "voice": "af_heart" }`. A scene can override it with `voice`. Without one, English uses Kokoro and Hindi uses Indic Parler-TTS, both local.
+- `audio.narrator` picks the voice for the whole video: a saved voice name (`monster voices add ...`) or `{ "provider": "kokoro", "voice": "af_heart" }`. A scene can override it with `voice`. Without one, Kokoro voices both English and Hindi, locally. Indic Parler-TTS is an optional Hindi voice: `monster voices install indic-parler` (needs a Hugging Face token).
 - `audio.captions` turns on word-by-word captions (`mode`: `word`, `phrase` or `line`; `position`: `bottom`, `middle` or `top`) inside the safe area. `.srt` and `.vtt` files are written next to the video.
 - `audio.tracks` adds music (`kind: "music"`, dips under the voice unless `duckUnderVoice: false`), sound effects (`kind: "sfx"`) or recorded voice files. A track starts at `start` seconds, or when the scene named in `scene` starts.
 
 For previews and tests, `MONSTER_VOICE_PROVIDER=tone` uses an offline stand-in voice (a soft tone per word) with exact word timings.
+
+## Styles, maps and brand
+
+- `defaults.style` (or a scene's `style`) names a look from `monster styles`. Your own saved styles work the same way.
+- A `map` layer draws a route: `route` is 2 to 12 stops, each a city `name` (with `country` to choose between same-name cities) or `lat` and `lon`. `view` is `2d` (a flat map) or `3d` (a globe). Map data: Natural Earth, credited on screen.
+- `brand` lays a logo (`logo`, `logoPosition`, `logoSize`), colours (`colors.background`, `text`, `accent`, `muted`, `palette`) and a font (`font.family`, with `font.src` for a font file next to the spec) over any style. See `examples/branded.json`.
 
 ## Examples
 

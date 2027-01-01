@@ -5,13 +5,14 @@ import { resolveTimeline } from './lib/timeline.js';
 
 // Word-by-word captions inside the safe area. The cue on screen and the word
 // that is lit both follow from the current time alone.
-export const Captions = ({ spec, words, narrationTimings }) => {
+export const Captions = ({ spec, words, narrationTimings, styles }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const cfg = spec.audio?.captions ?? {};
+  const styleCaptions = Object.values(styles ?? {}).find((s) => s.options?.captionMode)?.options?.captionMode;
+  const cfg = { mode: styleCaptions, ...(spec.audio?.captions ?? {}) };
   if (!words?.length || cfg.enabled === false) return null;
   const t = frame / fps;
-  const cues = captionCues(words, cfg.mode === 'line' ? { maxWords: 12, maxChars: 64 } : {});
+  const cues = cfg.mode === 'one-word' ? words.map((w) => ({ start: w.start, end: w.end, words: [w] })) : captionCues(words, cfg.mode === 'line' ? { maxWords: 12, maxChars: 64 } : {});
   const cue = cues.find((c) => t >= c.start && t < c.end + 0.15);
   if (!cue) return null;
   const tl = resolveTimeline(spec, { narrationTimings });
@@ -27,7 +28,7 @@ export const Captions = ({ spec, words, narrationTimings }) => {
           textAlign: 'center',
           fontFamily: 'Inter, "Noto Sans Devanagari", sans-serif',
           fontWeight: 800,
-          fontSize: short * 0.058,
+          fontSize: short * (cfg.mode === 'one-word' ? 0.11 : 0.058),
           lineHeight: 1.25,
           color: '#ffffff',
           textShadow: `0 0 ${short * 0.012}px rgba(0,0,0,0.85), 0 ${short * 0.004}px ${short * 0.006}px rgba(0,0,0,0.9)`,

@@ -4,8 +4,9 @@ import { boxStyle, shortSide } from '../lib/layout.js';
 const fmt = (n) => new Intl.NumberFormat('en-US').format(Math.round(n));
 
 export const ChartLayer = ({ layer, state, frame, defaults }) => {
-  const color = layer.color ?? defaults.color ?? '#ffffff';
   const data = layer.data ?? [];
+  // Numbers take the text colour; bars and lines take the style's accent.
+  const color = layer.color ?? (layer.chart === 'big-number' ? defaults.color : defaults.accent ?? defaults.color) ?? '#ffffff';
   if (layer.chart === 'big-number') {
     const value = (data[0]?.value ?? 0) * state.progress;
     const style = {

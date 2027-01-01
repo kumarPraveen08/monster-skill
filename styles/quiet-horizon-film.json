@@ -1,0 +1,13 @@
+{
+  "id": "quiet-horizon-film",
+  "name": "Quiet Horizon Film",
+  "version": "1.0.0",
+  "family": "horizon-film",
+  "kind": "2d",
+  "license": "Same as monster-skill; uses only Inter and Noto Sans Devanagari (OFL-1.1)",
+  "tags": ["cinematic", "calm", "launch", "horizon", "film", "slow"],
+  "mood": "calm",
+  "description": "A calm launch film: the horizon line stays fixed while each scene's world cuts past it, with letterbox bars, soft grain and spaced capitals.",
+  "tokens": { "background": "#0f172a", "background2": "#f59e0b", "text": "#f8fafc", "muted": "#94a3b8", "accent": "#fde68a", "palette": ["#1e293b", "#7c2d12", "#134e4a", "#312e81", "#3f3f46"], "font": "Inter", "weight": 300, "uppercase": true, "speed": 0.6, "transition": { "type": "cut", "duration": 0 }, "entrance": "fade-in" },
+  "options": { "horizon": 0.62, "grain": true }
+}

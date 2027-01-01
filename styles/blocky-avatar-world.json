@@ -1,0 +1,14 @@
+{
+  "id": "blocky-avatar-world",
+  "name": "Blocky Avatar World",
+  "version": "1.0.0",
+  "family": "voxel",
+  "kind": "3d",
+  "lane": "3d",
+  "license": "Same as monster-skill; original models built from simple shapes, no outside assets",
+  "tags": ["blocky", "avatar", "game-world", "3d", "story", "one-word-captions"],
+  "mood": "playful",
+  "description": "A blocky game-world story: blocky avatars walk across a block terrain while big one-word captions punch in with the voice.",
+  "tokens": { "background": "#e0f2fe", "background2": "#7dd3fc", "text": "#ffffff", "muted": "#e2e8f0", "accent": "#facc15", "palette": ["#ef4444", "#3b82f6", "#22c55e"], "font": "Inter", "weight": 900, "uppercase": true, "speed": 1.2, "transition": { "type": "cut", "duration": 0 }, "entrance": "pop" },
+  "options": { "mode": "world", "captionMode": "one-word" }
+}

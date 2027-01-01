@@ -1,0 +1,14 @@
+{
+  "id": "low-poly-retro-3d",
+  "name": "Low-Poly Retro 3D",
+  "version": "1.0.0",
+  "family": "retro-3d",
+  "kind": "3d",
+  "lane": "3d",
+  "license": "Same as monster-skill; original models built from simple shapes, no outside assets",
+  "tags": ["low-poly", "retro", "3d", "chunky-pixels", "nostalgic", "landscape"],
+  "mood": "nostalgic",
+  "description": "Early-console 3D: low-poly hills and a spinning gem, rendered small with chunky pixels, fog and an orbiting camera.",
+  "tokens": { "background": "#312e81", "background2": "#f472b6", "text": "#fdf4ff", "muted": "#a5b4fc", "accent": "#facc15", "palette": ["#365314", "#4d7c0f", "#166534", "#3f6212"], "font": "Inter", "weight": 800, "uppercase": true, "speed": 1, "transition": { "type": "fade", "duration": 0.4 }, "entrance": "pop" },
+  "options": { "terrain": true, "pixel": 5 }
+}
