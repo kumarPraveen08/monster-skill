@@ -1,19 +1,28 @@
 ---
 name: video
-description: Make a video from a sentence, a script or a topic with monster-skill, in one of its styles, with voice and captions. Use when the user asks for a video, an animation, a reel, a short or an explainer clip. While monster-skill is still being built, it can only check its own setup.
+description: Make a video with monster-skill from a sentence, a script or a topic, written as a video spec and rendered to MP4, WebM or GIF. Use when the user asks for a video, an animation, a reel, a short or an explainer clip. Voices, captions and named styles are still being built.
 ---
 
 # monster-skill: video
 
-monster-skill turns a request into a video spec, renders a draft, then the final video.
+monster-skill renders a video from a JSON spec. You write the spec, check it, look at a draft, then render the final video.
+
+The repo root is two folders above this file (this file sits in `skills/video/`); resolve the link to find it. Below, `monster` means `node <repo>/bin/monster.mjs`.
 
 ## Status
 
-This build covers setup only. Rendering, voices and styles arrive in the next milestones. If the user asks for a video now, say that monster-skill can't render yet and offer to check the setup.
+Works now: text, shapes, charts, images, video clips, simple 3D shapes, animations, transitions, every aspect ratio, MP4/WebM/GIF, cover images. Not yet: voice-over, captions, music and the named styles. If the user asks for those, say they're coming and offer a silent version now.
 
-## Commands
+## Steps
 
-The repo root is two folders above this file (this file sits in `skills/video/`). Resolve the link to find it.
+1. Read `<repo>/spec/README.md` for the format, and copy the closest file in `<repo>/spec/examples/` as a start.
+2. Write the spec next to where the user wants the video (default: `./videos/<name>.json`). Choose the aspect from the platform: 9:16 for reels and shorts, 16:9 for YouTube, 1:1 or 4:5 for feeds. Keep text short and large.
+3. `monster validate <spec>`. Fix every problem it names, then validate again.
+4. `monster preview <spec>`. It prints a strip of key frames (a PNG). Look at the strip, fix anything that reads badly (overlaps, text off screen, empty frames), and preview again.
+5. `monster render <spec>` for the final file; add `--format=mp4,webm,gif` if asked. Tell the user where the files are.
 
-- Check the setup: `node <repo>/bin/monster.mjs doctor`. Each failed check prints its own fix. Show the user the fix; ask before running any command that needs `sudo`.
-- Remove everything monster-skill added: `node <repo>/bin/monster.mjs uninstall` (it lists what it will remove and asks first).
+To change one scene ("make scene 3 slower"), edit only that scene in the spec and render again; unchanged scenes come from the cache.
+
+## Setup problems
+
+`monster doctor` checks the setup and prints the fix for each problem. Show the user the fix; ask before running anything that needs `sudo`. `monster uninstall` lists what monster-skill added and asks before removing it.

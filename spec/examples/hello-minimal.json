@@ -1,0 +1,37 @@
+{
+  "$schema": "../video-spec.schema.json",
+  "version": 1,
+  "title": "Three steps to start running",
+  "language": "en",
+  "canvas": { "aspect": "9:16", "fps": 30, "background": "#0b0b0f", "safeArea": "shorts" },
+  "defaults": { "font": "Inter", "color": "#f5f5f5", "transition": { "type": "fade", "duration": 0.4 } },
+  "scenes": [
+    {
+      "id": "title",
+      "duration": 2.5,
+      "layers": [
+        { "id": "dot", "type": "shape", "shape": "circle", "x": 0.5, "y": 0.36, "width": 0.05, "height": 0.05, "fill": "#ffffff", "animations": [{ "preset": "pop", "duration": 0.5 }] },
+        { "id": "headline", "type": "text", "text": "Three steps to start running", "y": 0.5, "width": 0.8, "size": 0.085, "weight": 700, "animations": [{ "preset": "rise", "start": 0.2, "duration": 0.6 }] }
+      ],
+      "transition": { "type": "slide-left", "duration": 0.4 }
+    },
+    {
+      "id": "step-1",
+      "duration": "fit-to-narration",
+      "narration": "First, walk for ten minutes a day.",
+      "layers": [
+        { "id": "num", "type": "text", "text": "1", "y": 0.38, "size": 0.25, "weight": 800, "color": "#7dd3fc", "animations": [{ "preset": "fade-in", "duration": 0.3 }] },
+        { "id": "line", "type": "shape", "shape": "line", "y": 0.52, "width": 0.5, "height": 0, "stroke": "#7dd3fc", "strokeWidth": 0.006, "animations": [{ "preset": "draw", "start": 0.2, "duration": 0.6 }] },
+        { "id": "caption", "type": "text", "text": "Walk 10 minutes a day", "y": 0.6, "width": 0.8, "size": 0.06, "animations": [{ "preset": "typewriter", "start": 0.3, "duration": 1 }] }
+      ]
+    },
+    {
+      "id": "end",
+      "duration": 2,
+      "background": "#111827",
+      "layers": [
+        { "id": "outro", "type": "text", "text": "Start today.", "size": 0.1, "weight": 700, "animations": [{ "preset": "grow", "duration": 0.6, "easing": "back-out" }, { "preset": "fade-out", "start": 1.5, "duration": 0.5 }] }
+      ]
+    }
+  ]
+}

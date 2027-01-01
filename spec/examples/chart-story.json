@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "title": "Monthly readers",
+  "canvas": { "aspect": "16:9", "fps": 30, "background": "#ffffff" },
+  "defaults": { "color": "#111111" },
+  "scenes": [
+    {
+      "id": "big-number",
+      "duration": 3,
+      "layers": [
+        { "id": "total", "type": "chart", "chart": "big-number", "data": [{ "value": 48200 }], "suffix": " readers", "y": 0.45, "width": 0.8, "color": "#111111", "animations": [{ "preset": "count-up", "duration": 2, "easing": "ease-out" }] },
+        { "id": "sub", "type": "text", "text": "in the last 30 days", "y": 0.62, "size": 0.05, "color": "#6b7280", "animations": [{ "preset": "fade-in", "start": 1.5, "duration": 0.5 }] }
+      ],
+      "transition": { "type": "wipe", "duration": 0.5 }
+    },
+    {
+      "id": "bars",
+      "duration": 4,
+      "layers": [
+        { "id": "title", "type": "text", "text": "Readers by month", "y": 0.14, "size": 0.06, "weight": 700 },
+        { "id": "chart", "type": "chart", "chart": "bar", "y": 0.58, "width": 0.8, "height": 0.6, "color": "#2563eb", "data": [
+          { "label": "Jan", "value": 12 }, { "label": "Feb", "value": 18 }, { "label": "Mar", "value": 26 }, { "label": "Apr", "value": 31 }, { "label": "May", "value": 48 }
+        ], "animations": [{ "preset": "grow", "duration": 1.2, "easing": "ease-out" }] }
+      ],
+      "transition": { "type": "fade", "duration": 0.5 }
+    },
+    {
+      "id": "trend",
+      "duration": 3,
+      "layers": [
+        { "id": "line", "type": "chart", "chart": "line", "y": 0.5, "width": 0.8, "height": 0.6, "color": "#111111", "data": [
+          { "value": 3 }, { "value": 5 }, { "value": 4 }, { "value": 8 }, { "value": 12 }, { "value": 11 }, { "value": 18 }
+        ], "animations": [{ "preset": "draw", "duration": 2, "easing": "ease-in-out" }] }
+      ]
+    }
+  ]
+}
