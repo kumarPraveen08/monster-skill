@@ -1,0 +1,22 @@
+monster-skill third-party notices
+
+This repository's own code is under the MIT License (see LICENSE). The
+components below keep their own licenses.
+
+Downloaded at install time (pinned in install/manifest.json)
+- uv 0.11.32, Astral Software: MIT or Apache-2.0
+- Chrome Headless Shell 159.0.8154.112, Google: see LICENSE.headless_shell in the download (Chromium BSD-3-Clause and bundled third-party licenses)
+- CPython 3.12, Python Software Foundation (via python-build-standalone, installed by uv): PSF-2.0
+
+Node packages (locked in package-lock.json)
+- Remotion 4.0.553 (remotion, @remotion/*): Remotion License. Free for individuals and for companies of up to 3 people; others need a company license (https://www.remotion.dev/license)
+- FFmpeg n7.1, shipped inside @remotion/compositor-*: LGPL-2.1-or-later build as distributed by Remotion
+- React 19: MIT
+- yauzl 3.4.0: MIT
+
+Fonts (locked in package-lock.json, used in rendered videos)
+- Inter, via @fontsource/inter 6.0.2: SIL Open Font License 1.1
+- Noto Sans Devanagari, via @fontsource/noto-sans-devanagari 6.0.1: SIL Open Font License 1.1
+
+Assets
+- None yet. Every font, sound and image added later must be listed here with its license.

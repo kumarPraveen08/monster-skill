@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    env:
+      MONSTER_HOME: ${{ github.workspace }}/../monster-home
+      CLAUDE_SKILLS_DIR: ${{ github.workspace }}/../claude-skills
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.32"
+      - run: npm ci --no-audit --no-fund
+      - name: Lint (Node)
+        run: npm run lint
+      - name: Lint (Python)
+        working-directory: audio
+        run: |
+          uv run --frozen ruff check .
+          uv run --frozen ruff format --check .
+      - name: Test (Node)
+        run: npm test
+      - name: Test (Python)
+        working-directory: audio
+        run: uv run --frozen pytest -q
+      - name: Install for real
+        run: node bin/monster.mjs install
+      - name: Doctor
+        run: node bin/monster.mjs doctor
+      - name: Uninstall
+        run: node bin/monster.mjs uninstall --yes
+      - name: Nothing left behind
+        shell: bash
+        run: |
+          test ! -e "$MONSTER_HOME"
+          test -z "$(ls -A "$CLAUDE_SKILLS_DIR" 2>/dev/null)"

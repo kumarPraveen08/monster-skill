@@ -1,3 +1,67 @@
 # monster-skill
 
-A Claude Code skill that turns a plain request into a finished video in many styles, with voice and captions. Work in progress.
+A Claude Code skill that turns a plain request into a finished video in many styles, with voice and captions.
+
+> Status: milestone 1 (foundations). Install, `doctor` and `uninstall` work. Rendering, voices and the 15 styles come in the next milestones.
+
+## Install
+
+You need [Node.js](https://nodejs.org) 20.11 or newer and git. Everything else is downloaded at pinned versions and checked against a SHA-256 before use.
+
+```sh
+git clone https://github.com/kumarPraveen08/monster-skill
+cd monster-skill
+./install.sh                  # macOS and Linux
+```
+
+On Windows, in PowerShell:
+
+```powershell
+git clone https://github.com/kumarPraveen08/monster-skill
+cd monster-skill
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+The installer:
+
+- installs the Node packages from `package-lock.json` (each one checked by its integrity hash), including Remotion and the FFmpeg build it bundles;
+- downloads [uv](https://github.com/astral-sh/uv) and Chrome Headless Shell at the versions and hashes in [`install/manifest.json`](install/manifest.json);
+- uses uv to set up its own Python 3.12 and the locked packages in [`audio/uv.lock`](audio/uv.lock), so your system Python doesn't matter;
+- links the `video` skill into `~/.claude/skills`. If something named `video` is already there, it asks first and keeps a backup.
+
+All its files go in `~/.monster-skill` (set `MONSTER_HOME` to change it). It changes nothing else.
+
+## Commands
+
+```sh
+node bin/monster.mjs doctor       # checks Node, uv, Python, FFmpeg, fonts, the browser and its libraries, and the skill link
+node bin/monster.mjs uninstall    # lists what it added, asks, then removes it
+```
+
+`doctor` prints the exact fix for each failed check. If you move the repo folder, run `install` again from the new place and it relinks the skill.
+
+## Layout
+
+| Path | What it is |
+| --- | --- |
+| `bin/monster.mjs` | The `monster` command line tool |
+| `src/` | Installer, doctor, uninstall and shared helpers |
+| `install/manifest.json` | Every download outside npm and uv, pinned with SHA-256 |
+| `audio/` | Python project for voices and word timings (locked with uv) |
+| `skills/video/` | The Claude Code skill |
+| `tests/` | Node tests (`npm test`); Python tests live in `audio/tests` |
+
+## Development
+
+```sh
+npm ci
+npm run lint
+npm test
+cd audio && uv run --frozen ruff check . && uv run --frozen pytest
+```
+
+CI runs lint, tests and a real install plus `doctor` on macOS, Linux and Windows for every push.
+
+## Licensing
+
+monster-skill is under the [MIT License](LICENSE). Remotion is free for individuals and companies of up to 3 people; larger companies need a [Remotion company license](https://www.remotion.dev/license). Third-party notices are in [NOTICE](NOTICE).
