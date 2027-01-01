@@ -6,6 +6,7 @@ import { parseArgs } from '../src/lib/ui.mjs';
 import { newSpec, render, still, validate } from '../src/commands/video.mjs';
 import { voices } from '../src/commands/voices.mjs';
 import { styles } from '../src/commands/styles.mjs';
+import { cut, hook, outliers, packageCmd, retention, voiceFile } from '../src/commands/youtube.mjs';
 
 const HELP = `monster: make videos in many styles from one spec
 
@@ -28,8 +29,22 @@ Usage: monster <command> [options]
                 monster preview spec.json [--out=file.mp4]
   render      Final video
                 monster render spec.json [--out=file.mp4] [--format=mp4,webm,gif] [--workers=N] [--gl=angle] [--silent]
+                monster render spec.json --scenes=hook,tip --aspect=9:16   (a Short from some scenes)
   still       Single frames as PNG
                 monster still spec.json --frame=0,45 [--scale=0.5]
+
+  For YouTube (nothing is ever uploaded):
+  hook        Score opening lines against 21 hook formulas
+                monster hook "first line" ["another"]
+  package     Thumbnail, title check, chapters and description file beside the video
+                monster package spec.json [--out=videos/name] [--transcript=recording.srt]
+  cut         Cut dead air, filler and retakes out of a recording (the original stays)
+                monster cut recording.mp4 --transcript=recording.srt [--dry-run]
+  retention   Name the scene where viewers left, from a YouTube Studio retention CSV
+                monster retention spec.json retention.csv
+  outliers    Rank collected videos by how far each beat its own channel
+                monster outliers collected.json [--min=2]
+  voice-file  Set up ~/.claude/youtube/voice.md, the voice /video writes in
 
   styles      The looks: list, search, show, save your own, preview
                 monster styles [search words]           list styles, best matches first
@@ -78,6 +93,24 @@ try {
       break;
     case 'voices':
       await voices(positional, flags);
+      break;
+    case 'hook':
+      hook(positional, flags);
+      break;
+    case 'package':
+      await packageCmd(positional, flags);
+      break;
+    case 'cut':
+      await cut(positional, flags);
+      break;
+    case 'retention':
+      await retention(positional, flags);
+      break;
+    case 'outliers':
+      outliers(positional, flags);
+      break;
+    case 'voice-file':
+      voiceFile(positional, flags);
       break;
     case 'styles':
       await styles(positional, flags);

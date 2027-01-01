@@ -25,3 +25,11 @@ export function runFfmpeg(args, { bin = 'ffmpeg' } = {}) {
     child.on('close', (code) => (code === 0 ? resolve({ stdout, stderr }) : reject(new Error(`${bin} failed (exit ${code}): ${stderr.trim().split('\n').slice(-3).join(' ')}`))));
   });
 }
+
+/** A media file's length in seconds. */
+export async function probeDuration(file) {
+  const { stdout } = await runFfmpeg(['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=nw=1:nk=1', file], { bin: 'ffprobe' });
+  const d = Number(stdout.trim());
+  if (!Number.isFinite(d)) throw new Error(`Couldn't read the length of ${file}`);
+  return d;
+}

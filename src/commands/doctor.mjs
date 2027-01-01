@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ffmpegInfo } from '../lib/ffmpeg.mjs';
@@ -109,6 +110,12 @@ export function runDoctor({ env = process.env } = {}) {
     return bad.length
       ? { ok: false, detail: `not linked: ${bad.map((l) => l.path).join(', ')}`, fix: INSTALL }
       : { ok: true, detail: state.links.map((l) => l.path).join(', ') };
+  }));
+
+  // Optional: never fails the check, only says whether /video has a voice to write in.
+  results.push(check('YouTube voice file', () => {
+    const file = path.join(env.MONSTER_YOUTUBE_DIR ?? path.join(os.homedir(), '.claude', 'youtube'), 'voice.md');
+    return { ok: true, detail: fs.existsSync(file) ? file : 'not set up (optional); run: monster voice-file' };
   }));
 
   return { ok: results.every((r) => r.ok), results };

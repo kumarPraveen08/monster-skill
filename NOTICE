@@ -28,3 +28,8 @@ Map data
   engine/data/world.json and engine/data/places.json are built from Natural Earth
   (https://www.naturalearthdata.com), which is in the public domain. Rebuild them
   with scripts/build-map-data.mjs; the source files are pinned by SHA-256 there.
+
+YouTube tools
+  youtube/ holds the hook formulas, six Python tools and the voice template from
+  youtube-agent-skill by Jake Schincariol (https://github.com/Jakeschincariol/youtube-agent-skill),
+  MIT License, Copyright (c) 2026 Jake Schincariol. The license text is in youtube/LICENSE.
