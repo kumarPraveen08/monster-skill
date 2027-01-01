@@ -12,6 +12,8 @@ import { ImageLayer, VideoLayer } from './layers/MediaLayers.jsx';
 import { ChartLayer } from './layers/ChartLayer.jsx';
 import { Model3DLayer } from './layers/Model3DLayer.jsx';
 import { zoom } from './lib/zoom.jsx';
+import { AudioTracks } from './AudioTracks.jsx';
+import { Captions } from './Captions.jsx';
 
 const LAYERS = { text: TextLayer, shape: ShapeLayer, image: ImageLayer, video: VideoLayer, chart: ChartLayer, model3d: Model3DLayer };
 
@@ -54,7 +56,7 @@ const Scene = ({ scene, info, timeline, spec }) => {
   );
 };
 
-export const Video = ({ spec, narrationTimings }) => {
+export const Video = ({ spec, narrationTimings, audio, captions, silent }) => {
   const timeline = resolveTimeline(spec, { narrationTimings });
   const items = [];
   timeline.scenes.forEach((info, i) => {
@@ -71,6 +73,8 @@ export const Video = ({ spec, narrationTimings }) => {
   return (
     <AbsoluteFill style={{ background: spec.canvas.background ?? '#000000' }}>
       <TransitionSeries>{items}</TransitionSeries>
+      <Captions spec={spec} words={captions} narrationTimings={narrationTimings} />
+      {silent ? null : <AudioTracks audio={audio} />}
     </AbsoluteFill>
   );
 };

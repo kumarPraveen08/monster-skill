@@ -17,6 +17,8 @@ const CLOSE = { mean: 0.5, over: 0.001 };
 const close = (d) => d.mean <= CLOSE.mean && d.over <= CLOSE.over;
 
 const skip = browserMissing();
+// Narrated samples use the offline test voice, so these tests need no voice models.
+process.env.MONSTER_VOICE_PROVIDER ??= 'tone';
 const EXAMPLES = path.join(REPO_ROOT, 'spec', 'examples');
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'monster-render-'));
 

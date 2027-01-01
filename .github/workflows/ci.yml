@@ -46,8 +46,12 @@ jobs:
         run: node bin/monster.mjs doctor
       - name: Render tests
         run: npm run test:render
+        env:
+          MONSTER_VOICE_PROVIDER: tone
       - name: Render a sample from the command line
         run: node bin/monster.mjs preview spec/examples/hello-minimal.json --out=out/ci/hello.mp4
+        env:
+          MONSTER_VOICE_PROVIDER: tone
       - name: Uninstall
         run: node bin/monster.mjs uninstall --yes
       - name: Nothing left behind

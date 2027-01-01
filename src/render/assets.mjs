@@ -9,14 +9,14 @@ function hashFile(file) {
   return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 }
 
-/** Returns { spec, assetHashes } where spec has its local src paths rewritten. */
-export async function stageAssets(spec, { baseDir, serveUrl }) {
+/** Returns { spec, assetHashes, audio } with local paths rewritten to staged copies. */
+export async function stageAssets(spec, { baseDir, serveUrl, audio = null }) {
   const out = structuredClone(spec);
   const assetHashes = {};
   const publicDir = path.join(serveUrl, 'public', 'assets');
-  const stage = async (src) => {
+  const stage = async (src, absolute = false) => {
     if (!src || /^https:\/\//.test(src)) return src;
-    const abs = path.resolve(baseDir, src);
+    const abs = absolute ? src : path.resolve(baseDir, src);
     const sha = hashFile(abs);
     const name = `${sha.slice(0, 24)}${path.extname(abs).toLowerCase()}`;
     const dest = path.join(publicDir, name);
@@ -33,8 +33,15 @@ export async function stageAssets(spec, { baseDir, serveUrl }) {
       if (layer.src) layer.src = await stage(layer.src);
     }
   }
-  for (const track of out.audio?.tracks ?? []) {
-    if (track.src) track.src = await stage(track.src);
+  let stagedAudio = null;
+  if (audio) {
+    stagedAudio = { ...audio, voice: [], music: [], sfx: [] };
+    for (const kind of ['voice', 'music', 'sfx']) {
+      for (const t of audio[kind]) {
+        const staged = t.file ? await stage(t.file, true) : await stage(t.src);
+        stagedAudio[kind].push({ ...t, file: undefined, src: staged, sha: assetHashes[t.file ?? t.src] });
+      }
+    }
   }
-  return { spec: out, assetHashes };
+  return { spec: out, assetHashes, audio: stagedAudio };
 }

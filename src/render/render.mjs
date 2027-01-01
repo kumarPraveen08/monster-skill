@@ -6,13 +6,14 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { renderFrames, renderStill } from '@remotion/renderer';
+import { renderFrames, renderMedia, renderStill } from '@remotion/renderer';
 import { layout } from '../lib/paths.mjs';
 import { validateSpec } from '../spec/validate.mjs';
 import { resolveTimeline } from '../../engine/lib/timeline.js';
 import { stageAssets } from './assets.mjs';
 import { composition, getBundle, startBrowser } from './engine.mjs';
 import { runFfmpeg } from './ffmpeg.mjs';
+import { prepareAudio, captionCues, toSrt, toVtt } from '../audio/narrate.mjs';
 
 /**
  * The browser's graphics backend. 2D-only videos use SwiftShader, which gave
@@ -44,11 +45,15 @@ export function qualityFor(timeline, draft) {
  * One cache key per segment. A segment's frames depend on its scene, the
  * transition into it, and, during the outgoing transition, the next scene.
  */
-export function segmentKeys(spec, timeline, { engine, quality, assetHashes = {} }) {
+export function segmentKeys(spec, timeline, { engine, quality, assetHashes = {}, captions = [] }) {
   const common = { engine, quality, canvas: spec.canvas, defaults: spec.defaults ?? null, language: spec.language ?? null, fps: timeline.fps, w: timeline.width, h: timeline.height };
   const assetsOf = (scene) => Object.fromEntries((scene?.layers ?? []).filter((l) => l.src).map((l) => [l.src, assetHashes[l.src] ?? null]));
+  const cues = captions.length ? captionCues(captions) : [];
   return timeline.segments.map((seg, i) => {
     const s = timeline.scenes[i];
+    const from = seg.from / timeline.fps;
+    const to = seg.to / timeline.fps;
+    const shownCues = cues.filter((c) => c.start < to && c.end + 0.15 > from).map((c) => c.words.map((w) => [w.text, w.start, w.end]));
     const next = seg.outgoingFrames > 0 ? spec.scenes[i + 1] : null;
     const parts = {
       ...common,
@@ -60,6 +65,7 @@ export function segmentKeys(spec, timeline, { engine, quality, assetHashes = {} 
       next,
       nextFrames: next ? timeline.scenes[i + 1].frames : null,
       assets: { ...assetsOf(spec.scenes[i]), ...assetsOf(next) },
+      captions: shownCues.length ? { cues: shownCues, cfg: spec.audio?.captions ?? null, start: from } : null,
     };
     return crypto.createHash('sha256').update(stableStringify(parts)).digest('hex').slice(0, 32);
   });
@@ -122,7 +128,8 @@ export function keyFrames(timeline) {
  */
 export async function renderSpec(inputSpec, options = {}) {
   let spec = inputSpec;
-  const { baseDir = process.cwd(), out, formats = ['mp4'], draft = false, workers, env = process.env, log = () => {}, narrationTimings = {} } = options;
+  const { baseDir = process.cwd(), out, formats = ['mp4'], draft = false, workers, env = process.env, log = () => {} } = options;
+  let narrationTimings = options.narrationTimings ?? {};
   const started = Date.now();
   const check = validateSpec(spec, { baseDir });
   if (!check.ok) {
@@ -132,14 +139,20 @@ export async function renderSpec(inputSpec, options = {}) {
   }
   for (const w of check.warnings) log(`Note: ${w}`);
 
+  const prepared = await prepareAudio(spec, { env, log, silent: options.silent });
+  for (const w of prepared.warnings) log(`Note: ${w}`);
+  narrationTimings = { ...prepared.narrationTimings, ...narrationTimings };
+  const captions = prepared.captions;
+  const hasAudio = prepared.audio.voice.length + prepared.audio.music.length + prepared.audio.sfx.length > 0;
   // A draft plays at full speed but renders half the frames (15 fps) at a third of the size.
   if (draft && (spec.canvas.fps ?? 30) > 15) spec = { ...spec, canvas: { ...spec.canvas, fps: 15 } };
   const timeline = resolveTimeline(spec, { narrationTimings });
   const quality = qualityFor(timeline, draft);
   const { serveUrl, version } = await getBundle({ env, log });
-  const { spec: staged, assetHashes } = await stageAssets(spec, { baseDir, serveUrl });
-  const inputProps = { spec: staged, narrationTimings };
-  const keys = segmentKeys(spec, timeline, { engine: `${version}:${pickGl(spec, { gl: options.gl, env })}`, quality, assetHashes });
+  const { spec: staged, assetHashes, audio } = await stageAssets(spec, { baseDir, serveUrl, audio: prepared.audio });
+  audio.total = timeline.seconds;
+  const inputProps = { spec: staged, narrationTimings, audio, captions, silent: true };
+  const keys = segmentKeys(spec, timeline, { engine: `${version}:${pickGl(spec, { gl: options.gl, env })}`, quality, assetHashes, captions });
   const cacheDir = options.sceneCacheDir ?? path.join(layout(env).cache, 'scenes');
   await fsp.mkdir(cacheDir, { recursive: true });
   const segFile = (k) => path.join(cacheDir, `${k}.mp4`);
@@ -213,8 +226,26 @@ export async function renderSpec(inputSpec, options = {}) {
     const mp4 = `${outBase}.mp4`;
     const list = `${outBase}.segments.txt`;
     await fsp.writeFile(list, concatList(chunks.map((c) => segFile(c.key))));
-    await runFfmpeg(['-y', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', '-movflags', '+faststart', mp4]);
+    if (!hasAudio) {
+      await runFfmpeg(['-y', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', '-movflags', '+faststart', mp4]);
+    } else {
+      // Voice, music and effects are mixed by Remotion from the same composition, then laid under the video.
+      const wav = `${outBase}.audio.wav`;
+      const audioProps = { ...inputProps, silent: false };
+      const audioComp = await composition({ serveUrl, inputProps: audioProps, browser, executable, chromiumOptions });
+      await renderMedia({ composition: audioComp, serveUrl, codec: 'wav', inputProps: audioProps, outputLocation: wav, puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, overwrite: true, logLevel: 'error' });
+      await runFfmpeg(['-y', '-f', 'concat', '-safe', '0', '-i', list, '-i', wav, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', mp4]);
+      await fsp.rm(wav, { force: true });
+    }
     await fsp.rm(list, { force: true });
+
+    const captionFiles = {};
+    const wanted = spec.audio?.captions?.files ?? ['srt', 'vtt'];
+    if (captions.length && spec.audio?.captions?.enabled !== false) {
+      const cues = captionCues(captions);
+      if (wanted.includes('srt')) await fsp.writeFile((captionFiles.srt = `${outBase}.srt`), toSrt(cues), 'utf8');
+      if (wanted.includes('vtt')) await fsp.writeFile((captionFiles.vtt = `${outBase}.vtt`), toVtt(cues), 'utf8');
+    }
     const extras = await writeExtras(mp4, formats, outBase, Math.round(timeline.width * quality.scale));
 
     const cover = `${outBase}.cover.jpg`;
@@ -224,7 +255,7 @@ export async function renderSpec(inputSpec, options = {}) {
     let strip = null;
     if (options.strip ?? draft) {
       strip = `${outBase}.strip.png`;
-      const stripProps = { spec: staged, frames: keyFrames(timeline), narrationTimings };
+      const stripProps = { spec: staged, frames: keyFrames(timeline), narrationTimings, captions };
       const stripComp = await composition({ serveUrl, inputProps: stripProps, browser, executable, chromiumOptions, id: 'MonsterStrip' });
       await renderStill({ composition: stripComp, serveUrl, inputProps: stripProps, frame: 0, output: strip, imageFormat: 'png', puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, overwrite: true, logLevel: 'error' });
     }
@@ -232,6 +263,8 @@ export async function renderSpec(inputSpec, options = {}) {
     return {
       output: mp4,
       outputs: { mp4, ...extras },
+      captions: captionFiles,
+      narration: prepared.audio.voice.map((v) => ({ id: v.id, start: +v.start.toFixed(2), seconds: v.duration ? +v.duration.toFixed(2) : null })),
       cover,
       strip,
       keyFrames: strip ? keyFrames(timeline).map((f) => ({ frame: f, seconds: +(f / timeline.fps).toFixed(2) })) : undefined,
@@ -241,7 +274,7 @@ export async function renderSpec(inputSpec, options = {}) {
       frames: timeline.totalFrames,
       seconds: timeline.seconds,
       segments: timeline.segments.map((s, i) => ({ sceneId: s.sceneId, key: keys[i], cached: !freshScenes.has(i) })),
-      warnings: check.warnings,
+      warnings: [...check.warnings, ...prepared.warnings],
       elapsedMs: Date.now() - started,
     };
   } finally {
@@ -250,10 +283,12 @@ export async function renderSpec(inputSpec, options = {}) {
 }
 
 /** Render single frames as PNG files (used by tests and the still command). */
-export async function renderFramesTo(spec, { baseDir = process.cwd(), frames, dir, env = process.env, scale = 1, sequence = false, narrationTimings = {}, gl }) {
+export async function renderFramesTo(spec, { baseDir = process.cwd(), frames, dir, env = process.env, scale = 1, sequence = false, narrationTimings = {}, gl, silent = false }) {
   const { serveUrl } = await getBundle({ env });
+  const prepared = await prepareAudio(spec, { env, silent });
+  const timings = { ...prepared.narrationTimings, ...narrationTimings };
   const { spec: staged } = await stageAssets(spec, { baseDir, serveUrl });
-  const inputProps = { spec: staged, narrationTimings };
+  const inputProps = { spec: staged, narrationTimings: timings, captions: prepared.captions, silent: true };
   const { browser, executable, chromiumOptions } = await startBrowser({ env, gl: pickGl(spec, { gl, env }) });
   try {
     const comp = await composition({ serveUrl, inputProps, browser, executable, chromiumOptions });
