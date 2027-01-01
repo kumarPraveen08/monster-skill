@@ -1,0 +1,52 @@
+name: Windows 3D repeat
+
+# Runs the 3D closeness checks 10 times in a row on Windows, and keeps the frames of any
+# failure as an artifact.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/windows-3d.yml
+      - engine/**
+      - src/render/**
+      - tests/render/render.test.mjs
+
+permissions:
+  contents: read
+
+jobs:
+  repeat:
+    runs-on: windows-2025
+    env:
+      MONSTER_HOME: ${{ github.workspace }}/../monster-home
+      CLAUDE_SKILLS_DIR: ${{ github.workspace }}/../claude-skills
+      MONSTER_VOICE_PROVIDER: tone
+      MONSTER_TEST_DIFF_DIR: ${{ github.workspace }}/../diffs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.32"
+      - run: npm ci --no-audit --no-fund
+      - run: node bin/monster.mjs install --skip-python
+      - name: 3D checks, 10 runs
+        shell: bash
+        run: |
+          fails=0
+          for i in $(seq 1 10); do
+            echo "::group::run $i"
+            node --test --test-concurrency=1 --test-name-pattern="3D scenes rendered in parallel|frames rendered on their own" tests/render/render.test.mjs || fails=$((fails+1))
+            echo "::endgroup::"
+          done
+          echo "$fails of 10 runs failed"
+          test "$fails" = 0
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: windows-3d-diffs
+          path: ${{ github.workspace }}/../diffs
+          if-no-files-found: ignore
