@@ -57,6 +57,7 @@ Usage: monster <command> [options]
   voices      The voice library
                 monster voices list | providers
                 monster voices install kokoro [--yes]     (English and Hindi; asks before downloading)
+                monster voices cloud openai [--off]      (your own key in MONSTER_OPENAI_API_KEY; shows a notice and asks)
                 monster voices add <name> --provider=kokoro --voice=af_heart --language=en [--sample=me.wav --consent="..."]
 
 Narration, captions (.srt and .vtt) and music with dips under the voice come from the spec's

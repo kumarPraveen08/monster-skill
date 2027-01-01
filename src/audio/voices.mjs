@@ -7,6 +7,7 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { layout } from '../lib/paths.mjs';
 import { AUDIO_PROJECT, venvPython } from '../lib/python.mjs';
+import { checkCloudVoice } from './cloud.mjs';
 import { readVoice } from './library.mjs';
 
 // Kokoro covers English and Hindi out of the box. Indic Parler-TTS is an opt-in for Hindi
@@ -49,6 +50,8 @@ export async function speak(text, voice, { env = process.env } = {}) {
   const wav = path.join(dir, `${key}.wav`);
   const meta = path.join(dir, `${key}.json`);
   if (fs.existsSync(wav) && fs.existsSync(meta)) return JSON.parse(fs.readFileSync(meta, 'utf8'));
+  // A cloud voice runs only with the person's own key and their agreement to the notice.
+  checkCloudVoice(voice.provider, env);
   const textFile = path.join(dir, `${key}.txt`);
   await fsp.writeFile(textFile, text, 'utf8');
   const { code, out, err } = await runPython(['speak', '--provider', voice.provider, '--voice', voice.voice, '--lang', voice.language, '--text-file', textFile, '--out', wav], env);
