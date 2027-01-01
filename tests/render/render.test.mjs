@@ -186,3 +186,19 @@ test('a brand kit puts its logo, colours and font over any style', { skip }, asy
   assert.ok(frameDifference(b, p).mean > 3, 'the brand should change the frame');
   assert.ok(frameDifference(b, f).mean > 0.05, 'the brand font should change the text');
 });
+
+// Software 3D is what every other test uses. With MONSTER_TEST_GPU=1 (set on the macOS
+// runner, which has a graphics device) the same scene also renders on the GPU through ANGLE.
+test('a low-poly 3D scene renders with a graphics card', { skip: skip || (process.env.MONSTER_TEST_GPU ? false : 'set MONSTER_TEST_GPU=1 on a machine with a graphics device') }, async () => {
+  const dir = tmp();
+  const spec = loadSpecFile(path.join(EXAMPLES, 'low-poly-3d.json'));
+  const [gpu] = await renderFramesTo(spec, { frames: [40], dir: path.join(dir, 'gpu'), scale: 0.5, gl: 'angle' });
+  const [cpu] = await renderFramesTo(spec, { frames: [40], dir: path.join(dir, 'cpu'), scale: 0.5 });
+  const d = frameDifference(gpu, cpu);
+  // Same picture, drawn by different hardware: close, not identical.
+  assert.ok(d.mean < 6, `GPU and software frames differ too much: mean ${d.mean.toFixed(2)}`);
+  const img = decodePng(gpu);
+  const colours = new Set();
+  for (let i = 0; i < img.data.length; i += img.channels * 97) colours.add(`${img.data[i]},${img.data[i + 1]},${img.data[i + 2]}`);
+  assert.ok(colours.size > 20, 'the GPU frame should show the scene, not a blank canvas');
+});
