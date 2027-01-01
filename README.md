@@ -77,4 +77,4 @@ CI runs lint, tests and a real install plus `doctor` on macOS, Linux and Windows
 
 ## Licensing
 
-No license has been chosen for this repository yet. Remotion is free for individuals and companies of up to 3 people; larger companies need a [Remotion company license](https://www.remotion.dev/license). Third-party notices are in [NOTICE](NOTICE).
+monster-skill is under the [MIT License](LICENSE). Remotion is free for individuals and companies of up to 3 people; larger companies need a [Remotion company license](https://www.remotion.dev/license). Third-party notices are in [NOTICE](NOTICE).
