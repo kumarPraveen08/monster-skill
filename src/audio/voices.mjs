@@ -69,21 +69,25 @@ export async function speak(text, voice, { env = process.env } = {}) {
 }
 
 export const VOICE_PACKS = {
-  kokoro: { extra: 'kokoro', size: 'about 520 MB (CPU PyTorch and spaCy) plus a 340 MB model', languages: 'English and Hindi', gated: false },
-  'indic-parler': { extra: 'indic', size: 'about 520 MB of packages plus a 3.75 GB model', languages: 'Hindi and 20 more Indian languages', gated: true },
+  kokoro: { extra: 'kokoro', size: 'about 520 MB (CPU PyTorch and spaCy) plus a 340 MB model', languages: 'English and Hindi', gated: false, license: 'Apache-2.0' },
+  'indic-parler': { extra: 'indic', size: 'about 520 MB of packages plus a 3.75 GB model', languages: 'Hindi and 20 more Indian languages', gated: true, conflicts: ['pocket'], license: 'Apache-2.0' },
+  pocket: { extra: 'pocket', size: 'about 250 MB of packages (shares PyTorch with kokoro) plus a 220 MB model per language', languages: 'English, French, German, Portuguese, Italian, Spanish and Dutch', gated: false, conflicts: ['indic-parler'], license: 'code MIT, model CC BY 4.0' },
 };
 
 /** Install a voice's packages (locked) and download its model. The caller asks the person first. */
-export async function installVoice(name, { env = process.env, log = console.log, uvBin } = {}) {
+export async function installVoice(name, { env = process.env, log = console.log, uvBin, language } = {}) {
   const pack = VOICE_PACKS[name];
   if (!pack) throw new Error(`Unknown voice "${name}". Choose: ${Object.keys(VOICE_PACKS).join(', ')}`);
   const { syncPython } = await import('../lib/python.mjs');
-  // Keep any voice that is already installed, so installing one doesn't remove the other.
-  const extras = Object.entries(VOICE_PACKS).filter(([n]) => n === name || voiceInstalled(n, env)).map(([, p]) => ['--extra', p.extra]).flat();
+  // Keep any voice that is already installed, so installing one doesn't remove another,
+  // except a voice whose packages can't share the environment with this one.
+  const keep = Object.keys(VOICE_PACKS).filter((n) => n === name || (voiceInstalled(n, env) && !(pack.conflicts ?? []).includes(n)));
+  for (const n of pack.conflicts ?? []) if (voiceInstalled(n, env)) log(`The ${n} voice's packages can't live beside ${name}'s, so ${n} stops working until you install it again.`);
+  const extras = keep.map((n) => ['--extra', VOICE_PACKS[n].extra]).flat();
   log(`Installing the ${name} packages`);
   syncPython(uvBin, { env, extraArgs: extras });
   log(`Downloading the ${name} model`);
-  const { code, out, err } = await runPython(['fetch', name], env);
+  const { code, out, err } = await runPython(['fetch', name, ...(language ? ['--lang', language] : [])], env);
   const data = JSON.parse(out.trim().split('\n').pop() || '{}');
   if (code !== 0 || data.error) {
     const msg = data.error ?? err.trim().split('\n').slice(-2).join(' ');
@@ -95,6 +99,6 @@ export async function installVoice(name, { env = process.env, log = console.log,
 
 export function voiceInstalled(name, env = process.env) {
   const dir = path.join(layout(env).models, 'hf', 'hub');
-  const repo = { kokoro: 'models--hexgrad--Kokoro-82M', 'indic-parler': 'models--ai4bharat--indic-parler-tts' }[name];
+  const repo = { kokoro: 'models--hexgrad--Kokoro-82M', 'indic-parler': 'models--ai4bharat--indic-parler-tts', pocket: 'models--kyutai--pocket-tts-without-voice-cloning' }[name];
   return Boolean(repo && fs.existsSync(path.join(dir, repo)));
 }

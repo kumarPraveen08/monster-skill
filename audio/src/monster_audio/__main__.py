@@ -31,6 +31,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("providers")
     fetch_cmd = sub.add_parser("fetch")
     fetch_cmd.add_argument("provider")
+    fetch_cmd.add_argument("--lang", default=None)
     speak = sub.add_parser("speak")
     speak.add_argument("--provider", default="kokoro")
     speak.add_argument("--voice", default="")
@@ -55,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if ns.command == "fetch":
         try:
-            print(json.dumps({"fetched": fetch(ns.provider)}))
+            print(json.dumps({"fetched": fetch(ns.provider, ns.lang)}))
         except (ProviderError, KeyError) as err:
             print(json.dumps({"error": str(err)}))
             return 3

@@ -117,11 +117,20 @@ Every problem is named by scene and field, with what to change.
 
 Each scene's `narration` is spoken by the voice you installed, and captions are timed to each word. You get `.srt` and `.vtt` caption files with every render. Music can play under the voice and dip while it speaks.
 
+**Which voice.** Kokoro (the default) speaks English and Hindi. For English or a European language, you can also use Pocket TTS, a small voice that runs on any CPU:
+
+```sh
+monster voices install pocket                 # English
+monster voices install pocket --language=fr   # or de, pt, it, es, nl
+```
+
+Then in the plan: `"audio": { "narrator": { "provider": "pocket", "voice": "alba" } }`. Its model is CC BY 4.0, so credit Kyutai where you publish; two of its voices are for non-commercial use only. See [voices](voices.md) for every voice and its license.
+
 **Cloud voice (optional).** If you'd rather use OpenAI's voice, you can, with your own key. No key ships with monster-skill.
 
 1. Put your key in the `MONSTER_OPENAI_API_KEY` setting ([get a key](https://platform.openai.com/api-keys)).
 2. Run `monster voices cloud openai`. It says what is sent where and asks for your yes.
-3. In the plan: `"narrator": { "provider": "openai", "voice": "coral" }`.
+3. In the plan: `"audio": { "narrator": { "provider": "openai", "voice": "coral" } }`.
 
 The script's text goes to OpenAI and their charges apply to your account. Turn it off with `monster voices cloud openai --off`. More in [voices](voices.md).
 

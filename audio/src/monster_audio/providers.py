@@ -196,6 +196,92 @@ class OpenAIProvider(Provider):
         return Speech(str(out_wav), self.rate, duration, words, self.name, self.model, voice, language)
 
 
+class PocketProvider(Provider):
+    """Kyutai's Pocket TTS: a small local voice that runs on two CPU cores (code MIT, model
+    CC BY 4.0). It speaks English, French, German, Portuguese, Italian, Spanish and Dutch with
+    built-in voices, downloads one language's model (about 220 MB) at a time, and gives no
+    word timings, so those come from the aligner.
+    """
+
+    name = "pocket"
+    LANGUAGES = {
+        "en": "english",
+        "fr": "french",
+        "de": "german",
+        "pt": "portuguese",
+        "it": "italian",
+        "es": "spanish",
+        "nl": "dutch",
+    }
+    languages = tuple(LANGUAGES)
+    DEFAULT_VOICE = {
+        "en": "alba",
+        "fr": "estelle",
+        "de": "juergen",
+        "pt": "rafael",
+        "it": "giovanni",
+        "es": "lola",
+        "nl": "daan",
+    }
+
+    def model_info(self) -> dict:
+        return {
+            "name": self.name,
+            "repo": "kyutai/pocket-tts-without-voice-cloning",
+            "download_bytes": 220_000_000,
+            "license": "CC-BY-4.0",
+        }
+
+    @classmethod
+    def language_name(cls, language: str) -> str:
+        base = (language or "en").split("-")[0].lower()
+        if base not in cls.LANGUAGES:
+            spoken = ", ".join(cls.LANGUAGES)
+            raise ProviderError(
+                f"Pocket TTS doesn't speak {language!r}; it speaks {spoken}. Use kokoro for Hindi."
+            )
+        return cls.LANGUAGES[base]
+
+    def load(self, language: str, voice: str):
+        try:
+            from pocket_tts import TTSModel  # noqa: PLC0415 - optional, heavy
+        except ImportError as err:
+            raise ProviderError("Pocket TTS is not installed. Run: monster voices install pocket") from err
+        lang = self.language_name(language)
+        voice = voice or self.DEFAULT_VOICE[(language or "en").split("-")[0].lower()]
+        try:
+            model = TTSModel.load_model(language=lang)
+            state = model.get_state_for_audio_prompt(voice)
+        except Exception as err:  # files missing while offline, or an unknown voice
+            raise ProviderError(
+                f"The Pocket TTS {lang} model or the voice {voice!r} is not downloaded. "
+                f"Run: monster voices install pocket --language={(language or 'en').split('-')[0]}"
+            ) from err
+        return model, state, voice
+
+    def speak(self, text: str, voice: str, language: str, out_wav: Path) -> Speech:
+        os.environ.setdefault("HF_HOME", str(models_dir() / "hf"))
+        os.environ.setdefault("HF_HUB_OFFLINE", "1")
+        if not split_words(text):
+            raise ProviderError("There is no text to speak.")
+        model, state, voice = self.load(language, voice)
+        audio = model.generate_audio(state, text)
+        samples = audio.detach().cpu().numpy().astype("float32").tolist()
+        rate = int(model.sample_rate)
+        write_wav(out_wav, samples, rate)
+        from monster_audio.align import align_file  # noqa: PLC0415
+
+        words = [Word(w, a, b) for w, a, b in align_file(text, out_wav)]
+        return Speech(
+            str(out_wav), rate, round(len(samples) / rate, 3), words, self.name, "pocket-tts", voice, language
+        )
+
+    def fetch(self, language: str = "en") -> list[str]:
+        """Download one language's model and its default voice by loading them once."""
+        self.load(language, "")
+        return [self.language_name(language)]
+
+
 def models_dir() -> Path:
     home = Path(os.environ.get("MONSTER_HOME", Path.home() / ".monster-skill"))
     return home / "models"
@@ -334,16 +420,18 @@ class IndicParlerProvider(Provider):
         )
 
 
-def fetch(name: str) -> list[str]:
+def fetch(name: str, language: str | None = None) -> list[str]:
     """Download a provider's model files into MONSTER_HOME/models/hf. Callers ask the person first."""
     provider = PROVIDERS[name]
-    downloads = getattr(provider, "downloads", ())
-    if not downloads:
-        return []
     os.environ["HF_HOME"] = str(models_dir() / "hf")
     os.environ.pop("HF_HUB_OFFLINE", None)
     # Plain HTTPS downloads from the CDN, not the Xet transfer protocol, which needs another host.
     os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
+    if hasattr(provider, "fetch"):
+        return provider().fetch(language or "en")
+    downloads = getattr(provider, "downloads", ())
+    if not downloads:
+        return []
     try:
         from huggingface_hub import snapshot_download  # noqa: PLC0415
     except ImportError as err:
@@ -354,7 +442,7 @@ def fetch(name: str) -> list[str]:
 
 
 PROVIDERS: dict[str, type[Provider]] = {
-    p.name: p for p in (ToneProvider, KokoroProvider, IndicParlerProvider, OpenAIProvider)
+    p.name: p for p in (ToneProvider, KokoroProvider, IndicParlerProvider, PocketProvider, OpenAIProvider)
 }
 
 
