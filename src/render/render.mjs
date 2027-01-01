@@ -14,6 +14,7 @@ import { resolveTimeline } from '../../engine/lib/timeline.js';
 import { stageAssets } from './assets.mjs';
 import { composition, getBundle, RENDER_TIMEOUT, startBrowser } from './engine.mjs';
 import { runFfmpeg } from './ffmpeg.mjs';
+import { fastEngineVersion, fastRenderer, fastSegments, fastStill, fastStrip, renderFastChunk } from './fast.mjs';
 import { prepareAudio, captionCues, toSrt, toVtt } from '../audio/narrate.mjs';
 import { stylesForSpec } from '../styles/catalog.mjs';
 import { applyStyles, brandStyles, sceneStyle } from '../../engine/lib/style.js';
@@ -165,7 +166,12 @@ export async function renderSpec(inputSpec, options = {}) {
   const { spec: staged, assetHashes, audio } = await stageAssets(spec, { baseDir, serveUrl, audio: prepared.audio });
   audio.total = timeline.seconds;
   const inputProps = { spec: staged, styles, narrationTimings, audio, captions, silent: true };
-  const keys = segmentKeys(spec, timeline, { engine: `${version}:${pickGl(spec, { gl: options.gl, env, styles })}`, quality, assetHashes, captions, styles });
+  // With engine "fast", 2D scenes are drawn without a browser; the rest still use it.
+  const fast = options.engine === 'fast' ? fastSegments(spec, timeline, styles) : timeline.segments.map(() => false);
+  const browserKeys = segmentKeys(spec, timeline, { engine: `${version}:${pickGl(spec, { gl: options.gl, env, styles })}`, quality, assetHashes, captions, styles });
+  const fastKeys = fast.some(Boolean) ? segmentKeys(spec, timeline, { engine: `fast:${fastEngineVersion()}`, quality, assetHashes, captions, styles }) : [];
+  const keys = browserKeys.map((k, i) => (fast[i] ? fastKeys[i] : k));
+  const publicDir = path.join(serveUrl, 'public');
   const cacheDir = options.sceneCacheDir ?? path.join(layout(env).cache, 'scenes');
   await fsp.mkdir(cacheDir, { recursive: true });
   const segFile = (k) => path.join(cacheDir, `${k}.mp4`);
@@ -174,9 +180,19 @@ export async function renderSpec(inputSpec, options = {}) {
   await fsp.mkdir(path.dirname(outBase), { recursive: true });
 
   const gl = pickGl(spec, { gl: options.gl, env, styles });
-  const { browser, executable, chromiumOptions } = await startBrowser({ env, gl });
+  // The browser starts only when something needs it (every scene, unless the fast engine draws it).
+  let browserStart = null;
+  const browserParts = async () => {
+    browserStart ??= (async () => {
+      const b = await startBrowser({ env, gl });
+      const comp = await composition({ serveUrl, inputProps, browser: b.browser, executable: b.executable, chromiumOptions: b.chromiumOptions });
+      return { ...b, comp };
+    })();
+    return browserStart;
+  };
+  let renderer = null;
+  const fastDraw = async () => (renderer ??= await fastRenderer(staged, { publicDir }));
   try {
-    const comp = await composition({ serveUrl, inputProps, browser, executable, chromiumOptions });
     // Each scene's segment is cut into short chunks. Every chunk is rendered by one browser tab
     // in frame order with one encoder thread, which keeps the output identical from run to run;
     // the speed comes from rendering many chunks side by side.
@@ -198,16 +214,30 @@ export async function renderSpec(inputSpec, options = {}) {
     // Each lane gets its own browser, so tabs never share raster or font caches.
     const laneBrowsers = [];
     const laneBrowser = async (lane) => {
-      if (lane === 0) return browser;
+      if (lane === 0) return (await browserParts()).browser;
       laneBrowsers[lane] ??= startBrowser({ env, gl }).then((b) => b.browser);
       return laneBrowsers[lane];
     };
     await pool(todo, lanes, async (chunk, _i, lane) => {
-      const laneB = await laneBrowser(lane);
       const tmp = path.join(cacheDir, `${chunk.key}.part-${process.pid}.mp4`);
+      if (fast[chunk.seg.index]) {
+        // The fast engine sends raw frames straight into the encoder.
+        try {
+          await renderFastChunk({ spec: staged, styles, timeline, narrationTimings, captions, from: chunk.from, to: chunk.to, out: tmp, scale: quality.scale, publicDir, renderer: await fastDraw(), quality, threads: options.encoderThreads ?? 1, env });
+        } catch (err) {
+          await fsp.rm(tmp, { force: true });
+          throw new Error(`Scene ${chunk.seg.index + 1} ("${chunk.seg.sceneId}") failed to render: ${err.message}`, { cause: err });
+        }
+        await fsp.rename(tmp, segFile(chunk.key));
+        done.set(chunk.seg.index, (done.get(chunk.seg.index) ?? 0) + 1);
+        if (done.get(chunk.seg.index) === todo.filter((c) => c.seg.index === chunk.seg.index).length) log(`  rendered scene ${chunk.seg.index + 1} ("${chunk.seg.sceneId}")`);
+        return;
+      }
       const framesDir = await fsp.mkdtemp(path.join(os.tmpdir(), 'monster-frames-'));
       try {
         // Frames come out of the browser as lossless PNG files, then FFmpeg encodes them.
+        const laneB = await laneBrowser(lane);
+        const { comp, executable, chromiumOptions } = await browserParts();
         await withNetworkRetry(() =>
           renderFrames({
             composition: comp, serveUrl, inputProps, outputDir: framesDir, imageFormat: 'png', scale: quality.scale,
@@ -245,6 +275,7 @@ export async function renderSpec(inputSpec, options = {}) {
       // Voice, music and effects are mixed by Remotion from the same composition, then laid under the video.
       const wav = `${outBase}.audio.wav`;
       const audioProps = { ...inputProps, silent: false };
+      const { browser, executable, chromiumOptions } = await browserParts();
       const audioComp = await composition({ serveUrl, inputProps: audioProps, browser, executable, chromiumOptions });
       await renderMedia({ composition: audioComp, serveUrl, codec: 'wav', inputProps: audioProps, outputLocation: wav, puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, overwrite: true, logLevel: 'error', timeoutInMilliseconds: RENDER_TIMEOUT });
       await runFfmpeg(['-y', '-f', 'concat', '-safe', '0', '-i', list, '-i', wav, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', mp4]);
@@ -263,14 +294,21 @@ export async function renderSpec(inputSpec, options = {}) {
 
     const cover = `${outBase}.cover.jpg`;
     const coverFrame = keyFrames(timeline)[0];
-    await renderStill({ composition: comp, serveUrl, inputProps, frame: coverFrame, output: cover, imageFormat: 'jpeg', jpegQuality: 85, scale: quality.scale, puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, overwrite: true, logLevel: 'error', timeoutInMilliseconds: RENDER_TIMEOUT });
-
+    const allFast = fast.every(Boolean);
     let strip = null;
-    if (options.strip ?? draft) {
-      strip = `${outBase}.strip.png`;
-      const stripProps = { spec: staged, styles, frames: keyFrames(timeline), narrationTimings, captions };
-      const stripComp = await composition({ serveUrl, inputProps: stripProps, browser, executable, chromiumOptions, id: 'MonsterStrip' });
-      await renderStill({ composition: stripComp, serveUrl, inputProps: stripProps, frame: 0, output: strip, imageFormat: 'png', puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, overwrite: true, logLevel: 'error', timeoutInMilliseconds: RENDER_TIMEOUT });
+    if (allFast) {
+      // Cover and strip drawn by the fast engine too, so no browser starts at all.
+      await fastStill({ spec: staged, styles, timeline, narrationTimings, captions, frame: coverFrame, out: cover, scale: quality.scale, publicDir, renderer: await fastDraw(), env });
+      if (options.strip ?? draft) await fastStrip({ spec: staged, styles, timeline, narrationTimings, captions, frames: keyFrames(timeline), out: (strip = `${outBase}.strip.png`), publicDir, renderer: await fastDraw(), env });
+    } else {
+      const { browser, comp, executable, chromiumOptions } = await browserParts();
+      await renderStill({ composition: comp, serveUrl, inputProps, frame: coverFrame, output: cover, imageFormat: 'jpeg', jpegQuality: 85, scale: quality.scale, puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, overwrite: true, logLevel: 'error', timeoutInMilliseconds: RENDER_TIMEOUT });
+      if (options.strip ?? draft) {
+        strip = `${outBase}.strip.png`;
+        const stripProps = { spec: staged, styles, frames: keyFrames(timeline), narrationTimings, captions };
+        const stripComp = await composition({ serveUrl, inputProps: stripProps, browser, executable, chromiumOptions, id: 'MonsterStrip' });
+        await renderStill({ composition: stripComp, serveUrl, inputProps: stripProps, frame: 0, output: strip, imageFormat: 'png', puppeteerInstance: browser, browserExecutable: executable, chromiumOptions, overwrite: true, logLevel: 'error', timeoutInMilliseconds: RENDER_TIMEOUT });
+      }
     }
 
     return {
@@ -286,12 +324,13 @@ export async function renderSpec(inputSpec, options = {}) {
       fps: timeline.fps,
       frames: timeline.totalFrames,
       seconds: timeline.seconds,
-      segments: timeline.segments.map((s, i) => ({ sceneId: s.sceneId, key: keys[i], cached: !freshScenes.has(i) })),
+      segments: timeline.segments.map((s, i) => ({ sceneId: s.sceneId, key: keys[i], cached: !freshScenes.has(i), engine: fast[i] ? 'fast' : 'browser' })),
+      browserStarted: browserStart !== null,
       warnings: [...check.warnings, ...prepared.warnings],
       elapsedMs: Date.now() - started,
     };
   } finally {
-    await browser.close({ silent: true }).catch(() => {});
+    if (browserStart) await (await browserStart.catch(() => null))?.browser.close({ silent: true }).catch(() => {});
   }
 }
 

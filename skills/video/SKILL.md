@@ -34,7 +34,7 @@ When the video is for YouTube, or the user asks about a thumbnail, title, chapte
 3. `monster validate <spec>`. Fix every problem it names, then validate again.
    For narration, give each scene `"narration"` and `"duration": "fit-to-narration"`; turn on `audio.captions` for captions. Ask for the user's own music file rather than downloading one.
 4. `monster preview <spec>`. It prints a strip of key frames (a PNG). Look at the strip, fix anything that reads badly (overlaps, text off screen, empty frames), and preview again.
-5. `monster render <spec>` for the final file; add `--format=mp4,webm,gif` if asked. Tell the user where the files are.
+5. `monster render <spec>` for the final file; add `--format=mp4,webm,gif` if asked. Add `--engine=fast` to draw 2D scenes without a browser (faster; 3D scenes, video clips and web pictures still use the browser). Tell the user where the files are.
 
 To change one scene ("make scene 3 slower"), edit only that scene in the spec and render again; unchanged scenes come from the cache.
 

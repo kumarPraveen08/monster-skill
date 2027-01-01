@@ -30,6 +30,7 @@ Usage: monster <command> [options]
   render      Final video
                 monster render spec.json [--out=file.mp4] [--format=mp4,webm,gif] [--workers=N] [--gl=angle] [--silent]
                 monster render spec.json --scenes=hook,tip --aspect=9:16   (a Short from some scenes)
+                monster render spec.json --engine=fast   (2D scenes drawn without a browser; 3D scenes still use it)
   still       Single frames as PNG
                 monster still spec.json --frame=0,45 [--scale=0.5]
 
