@@ -31,7 +31,7 @@ jobs:
         with:
           version: "0.11.32"
       - run: npm ci --no-audit --no-fund
-      - run: node bin/monster.mjs install --skip-python
+      - run: node bin/monster.mjs install
       - name: 3D checks, 10 runs
         shell: bash
         env:
