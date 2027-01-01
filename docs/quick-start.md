@@ -1,5 +1,7 @@
 # Quick start
 
+For the whole flow from idea and script to YouTube, read the [step-by-step guide](guide.md).
+
 ## With Claude Code
 
 Ask for a video in plain words, for example:

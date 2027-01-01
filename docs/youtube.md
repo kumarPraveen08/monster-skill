@@ -1,5 +1,7 @@
 # YouTube
 
+These steps are part of making any video; the [step-by-step guide](guide.md) shows where each one fits.
+
 Ask `/video` for a YouTube video and it does the YouTube steps as part of the same flow. There are no separate YouTube commands to learn; the skill runs these for you. Nothing is ever uploaded: you get files and text, and you publish by hand.
 
 The scoring and checking tools and the 21 hook formulas come from [youtube-agent-skill](https://github.com/Jakeschincariol/youtube-agent-skill) by Jake Schincariol (MIT). They live in `youtube/` and run in monster's own Python.
