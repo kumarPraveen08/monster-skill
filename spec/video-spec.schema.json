@@ -156,6 +156,39 @@
           }
         }
       }
+    },
+    "youtube": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What monster package writes beside the video for YouTube: title, thumbnail text, description and tags. Nothing is uploaded.",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "thumbnailText": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "A few big words for the thumbnail; different words from the title"
+        },
+        "thumbnailScene": {
+          "$ref": "#/$defs/id",
+          "description": "The scene whose pictures the thumbnail uses (default: the first)"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 4500
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "maxItems": 30
+        }
+      }
     }
   },
   "$defs": {
@@ -1155,6 +1188,11 @@
         "voice": {
           "$ref": "#/$defs/voiceRef",
           "description": "A different narrator for this scene"
+        },
+        "chapter": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "This scene's chapter title on YouTube (default: its first text)"
         }
       },
       "if": {

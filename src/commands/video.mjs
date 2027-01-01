@@ -22,12 +22,36 @@ export function validate(positional, flags, { log = console.log } = {}) {
   return r;
 }
 
+/**
+ * --scenes=a,b keeps only those scenes (in spec order) and --aspect=9:16 changes the shape:
+ * together they make a Short from part of a longer video.
+ */
+export function pickScenes(spec, flags = {}) {
+  let out = spec;
+  if (flags.scenes) {
+    const ids = String(flags.scenes).split(',').map((s) => s.trim()).filter(Boolean);
+    const missing = ids.filter((id) => !spec.scenes.some((s) => s.id === id));
+    if (missing.length) throw new Error(`No scene called ${missing.map((m) => `"${m}"`).join(', ')}. Scenes: ${spec.scenes.map((s) => s.id).join(', ')}`);
+    out = { ...out, scenes: spec.scenes.filter((s) => ids.includes(s.id)) };
+  }
+  if (flags.aspect) {
+    if (!['9:16', '16:9', '1:1', '4:5'].includes(flags.aspect)) throw new Error('--aspect must be 9:16, 16:9, 1:1 or 4:5');
+    const canvas = { ...out.canvas, aspect: flags.aspect };
+    delete canvas.width;
+    delete canvas.height;
+    if (flags.aspect === '9:16' && (!canvas.safeArea || canvas.safeArea === 'generic')) canvas.safeArea = 'shorts';
+    if (flags.aspect !== '9:16' && ['shorts', 'reels', 'tiktok'].includes(canvas.safeArea)) canvas.safeArea = 'generic';
+    out = { ...out, canvas };
+  }
+  return out;
+}
+
 export async function render(positional, flags, { log = console.log, preview = false } = {}) {
   const { renderSpec } = await import('../render/render.mjs');
   const file = specArg(positional, preview ? 'preview' : 'render');
   const formats = String(flags.format ?? 'mp4').split(',').map((f) => f.trim().toLowerCase());
   for (const f of formats) if (!['mp4', 'webm', 'gif'].includes(f)) throw new Error(`Unknown format "${f}"; use mp4, webm or gif`);
-  const res = await renderSpec(loadSpecFile(file), {
+  const res = await renderSpec(pickScenes(loadSpecFile(file), flags), {
     baseDir: path.dirname(file),
     out: flags.out ? path.resolve(flags.out) : undefined,
     formats: formats.includes('mp4') ? formats : ['mp4', ...formats],
@@ -43,6 +67,7 @@ export async function render(positional, flags, { log = console.log, preview = f
     log(`Done in ${(res.elapsedMs / 1000).toFixed(1)}s: ${res.output} (${res.width}x${res.height}, ${res.seconds.toFixed(1)}s)`);
     for (const [k, v] of Object.entries(res.outputs)) if (k !== 'mp4') log(`  ${k}: ${v}`);
     log(`  cover: ${res.cover}`);
+    if (flags.aspect === '9:16' && res.seconds > 60) log(`  note: this is ${res.seconds.toFixed(0)}s; keep a Short under 60 seconds by picking fewer scenes`);
     if (res.strip) log(`  key frames: ${res.strip} (at ${res.keyFrames.map((k) => `${k.seconds}s`).join(', ')})`);
   }
   return res;

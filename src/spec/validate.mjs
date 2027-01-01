@@ -164,6 +164,7 @@ function logicErrors(spec, { baseDir } = {}) {
     catalog ??= readCatalog();
     if (!catalog.styles.some((s) => s.id === styleIds(spec.defaults.style))) errors.push(format(spec, '/defaults/style', `names a style that doesn't exist: "${spec.defaults.style}". See the list with: monster styles`));
   }
+  if (spec.youtube?.thumbnailScene && !sceneIds.has(spec.youtube.thumbnailScene)) errors.push(format(spec, '/youtube/thumbnailScene', `names a scene that doesn't exist: "${spec.youtube.thumbnailScene}"`));
   const brand = spec.brand;
   if (brand?.logo && baseDir && !/^https:\/\//.test(brand.logo)) {
     if (!fs.existsSync(path.resolve(baseDir, brand.logo))) errors.push(format(spec, '/brand/logo', `points to a file that doesn't exist: ${path.resolve(baseDir, brand.logo)}`));

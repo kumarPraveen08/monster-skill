@@ -23,6 +23,10 @@ Voices are local. Kokoro speaks English and Hindi (about 860 MB with its package
 - A brand kit goes in `"brand"`: a logo file, colours and an optional font file. It sits on top of any style.
 - Custom style from a description or reference images: pick the closest built-in style, then write a style file that `extends` it with new tokens (and options). For images, run `monster styles colors <image>` for the main colours and look at the image yourself for mood and shapes. Name it after the look, never after a real brand, studio, game or creator; don't copy logos, characters or screens. Save it with `monster styles add <file>`, then `monster styles preview <id>` and check the key frames before using it.
 
+## YouTube
+
+When the video is for YouTube, or the user asks about a thumbnail, title, chapters, description, Shorts, a recording to tighten, retention or their channel, read `youtube.md` (next to this file) and follow it. Don't read it otherwise.
+
 ## Steps
 
 1. Read `<repo>/spec/README.md` for the format. For a quick start, `monster new "<the user's sentence or script>" [--style=<id>] [--aspect=16:9] [--language=hi]` writes a narrated, captioned starter spec in the best-matching style; or copy the closest file in `<repo>/spec/examples/`.
