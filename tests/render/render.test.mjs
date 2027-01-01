@@ -17,6 +17,18 @@ const CLOSE = { mean: 0.5, over: 0.001 };
 const close = (d) => d.mean <= CLOSE.mean && d.over <= CLOSE.over;
 
 const skip = browserMissing();
+
+// With MONSTER_TEST_DIFF_DIR set, a failed closeness check keeps both frames (and the videos)
+// there, so CI can upload them for a look.
+function keepDiff(name, a, b, videos = {}) {
+  const dir = process.env.MONSTER_TEST_DIFF_DIR;
+  if (!dir) return;
+  const out = path.join(dir, `${name}-${Date.now()}`);
+  fs.mkdirSync(out, { recursive: true });
+  fs.copyFileSync(a, path.join(out, 'a.png'));
+  fs.copyFileSync(b, path.join(out, 'b.png'));
+  for (const [k, v] of Object.entries(videos)) fs.copyFileSync(v, path.join(out, `${k}${path.extname(v)}`));
+}
 // Narrated samples use the offline test voice, so these tests need no voice models.
 process.env.MONSTER_VOICE_PROVIDER ??= 'tone';
 const EXAMPLES = path.join(REPO_ROOT, 'spec', 'examples');
@@ -76,6 +88,7 @@ test('3D scenes rendered in parallel closely match one worker', { skip }, async 
   assert.equal(a.length, b.length);
   for (let i = 0; i < a.length; i++) {
     const d = frameDifference(a[i], b[i]);
+    if (!close(d)) keepDiff(`parallel-frame-${i}`, a[i], b[i], { one: one.output, many: many.output });
     assert.ok(close(d), `frame ${i}: mean ${d.mean.toFixed(3)}, max ${d.max}, strongly changed ${(d.over * 100).toFixed(3)}%`);
   }
 });
@@ -112,6 +125,7 @@ test('frames rendered on their own match a full render, frame for frame', { skip
     for (const [i, f] of picks.entries()) {
       if (name === 'low-poly-3d') {
         const d = frameDifference(alone[i], full[f]);
+        if (!close(d)) keepDiff(`alone-frame-${f}`, alone[i], full[f]);
         assert.ok(close(d), `${name} frame ${f}: mean ${d.mean.toFixed(3)}, max ${d.max}, strongly changed ${(d.over * 100).toFixed(3)}%`);
       } else {
         assert.deepEqual(await frameHashes(alone[i]), await frameHashes(full[f]), `${name} frame ${f}`);
