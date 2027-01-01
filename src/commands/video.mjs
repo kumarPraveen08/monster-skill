@@ -51,6 +51,7 @@ export async function render(positional, flags, { log = console.log, preview = f
   const file = specArg(positional, preview ? 'preview' : 'render');
   const formats = String(flags.format ?? 'mp4').split(',').map((f) => f.trim().toLowerCase());
   for (const f of formats) if (!['mp4', 'webm', 'gif'].includes(f)) throw new Error(`Unknown format "${f}"; use mp4, webm or gif`);
+  if (flags.engine && !['fast', 'browser'].includes(flags.engine)) throw new Error('--engine must be fast or browser');
   const res = await renderSpec(pickScenes(loadSpecFile(file), flags), {
     baseDir: path.dirname(file),
     out: flags.out ? path.resolve(flags.out) : undefined,
@@ -59,6 +60,7 @@ export async function render(positional, flags, { log = console.log, preview = f
     strip: preview || Boolean(flags.strip),
     workers: flags.workers ? Number(flags.workers) : undefined,
     gl: flags.gl,
+    engine: flags.engine,
     silent: Boolean(flags.silent),
     log: flags.json ? () => {} : log,
   });

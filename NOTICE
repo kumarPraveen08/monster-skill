@@ -33,3 +33,9 @@ YouTube tools
   youtube/ holds the hook formulas, six Python tools and the voice template from
   youtube-agent-skill by Jake Schincariol (https://github.com/Jakeschincariol/youtube-agent-skill),
   MIT License, Copyright (c) 2026 Jake Schincariol. The license text is in youtube/LICENSE.
+
+
+Takumi
+------
+The fast engine paints frames with @takumi-rs/core (https://github.com/kane50613/takumi),
+licensed MIT OR Apache-2.0, installed from npm as a pinned dependency.

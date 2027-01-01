@@ -46,6 +46,8 @@ node bin/monster.mjs uninstall    # lists what it added, asks, then removes it
 
 The spec format is described in [spec/README.md](spec/README.md). Each render also writes a cover image. Scenes are cached by content, so after an edit only the changed scenes render again, and scenes render in parallel across CPU cores.
 
+`--engine=fast` draws 2D scenes without a browser, which is faster for most videos; see [docs/fast-engine.md](docs/fast-engine.md).
+
 For YouTube, `/video` also writes the hook, a thumbnail, a checked title, chapters and a description file, cuts Shorts and tightens recordings. Nothing is ever uploaded. See [docs/youtube.md](docs/youtube.md).
 
 `doctor` prints the exact fix for each failed check. If you move the repo folder, run `install` again from the new place and it relinks the skill.
@@ -80,4 +82,4 @@ CI runs lint, tests and a real install plus `doctor` on macOS, Linux and Windows
 
 ## Licensing
 
-monster-skill is under the [MIT License](LICENSE). Remotion is free for individuals and companies of up to 3 people; larger companies need a [Remotion company license](https://www.remotion.dev/license). The YouTube tools in `youtube/` are from [youtube-agent-skill](https://github.com/Jakeschincariol/youtube-agent-skill) by Jake Schincariol, under the MIT License in `youtube/LICENSE`. Third-party notices are in [NOTICE](NOTICE).
+monster-skill is under the [MIT License](LICENSE). The fast engine uses [Takumi](https://github.com/kane50613/takumi) (MIT or Apache-2.0). Remotion is free for individuals and companies of up to 3 people; larger companies need a [Remotion company license](https://www.remotion.dev/license). The YouTube tools in `youtube/` are from [youtube-agent-skill](https://github.com/Jakeschincariol/youtube-agent-skill) by Jake Schincariol, under the MIT License in `youtube/LICENSE`. Third-party notices are in [NOTICE](NOTICE).
