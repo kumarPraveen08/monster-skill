@@ -96,3 +96,37 @@ test('Hindi narration gets word timings, captions on screen and caption files', 
   const [without] = await renderFramesTo(off, { baseDir: dir, frames: [frame], dir: path.join(dir, 'off'), env });
   assert.notDeepEqual(fs.readFileSync(withCaptions), fs.readFileSync(without));
 });
+
+test('the cloud voice speaks through the voices Python, with the notice agreed and a key', { skip }, async () => {
+  const http = await import('node:http');
+  const { agree, withdraw, readAgreements } = await import('../../src/audio/cloud.mjs');
+  const { speak } = await import('../../src/audio/voices.mjs');
+  let body = null;
+  const server = http.createServer((req, res) => {
+    let data = '';
+    req.on('data', (d) => (data += d));
+    req.on('end', () => {
+      body = JSON.parse(data);
+      const rate = 24000;
+      const pcm = Buffer.alloc(rate * 2 * 2);
+      for (let i = 4800; i < rate * 2 - 4800; i++) pcm.writeInt16LE(Math.round(8000 * Math.sin((2 * Math.PI * 220 * i) / rate)), i * 2);
+      res.writeHead(200, { 'Content-Type': 'audio/pcm' });
+      res.end(pcm);
+    });
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const had = Boolean(readAgreements(process.env).openai);
+  try {
+    agree('openai');
+    const cloudEnv = { ...process.env, MONSTER_VOICE_PROVIDER: '', MONSTER_OPENAI_API_KEY: 'test-key', MONSTER_OPENAI_BASE_URL: `http://127.0.0.1:${server.address().port}` };
+    const text = `Cloud voice check ${Date.now()}.`;
+    const r = await speak(text, { provider: 'openai', voice: 'coral', language: 'en' }, { env: cloudEnv });
+    assert.equal(body.input, text);
+    assert.equal(body.voice, 'coral');
+    assert.ok(Math.abs(r.duration - 2) < 0.01);
+    assert.equal(r.words.length, 4);
+  } finally {
+    if (!had) withdraw('openai');
+    server.close();
+  }
+});

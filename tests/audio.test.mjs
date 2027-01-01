@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { captionCues, musicVolume, toSrt, toVtt } from '../src/audio/narrate.mjs';
 import { saveVoice, readVoice, listVoices } from '../src/audio/library.mjs';
-import { resolveVoice } from '../src/audio/voices.mjs';
+import { resolveVoice, speak } from '../src/audio/voices.mjs';
+import { agree, checkCloudVoice, notice, readAgreements } from '../src/audio/cloud.mjs';
+import { voices } from '../src/commands/voices.mjs';
 import { tempDir } from './helpers.mjs';
 
 const words = (text, start = 0, step = 0.4, scene = 'a') => text.split(' ').map((t, i) => ({ text: t, start: start + i * step, end: start + i * step + 0.3, scene }));
@@ -56,4 +58,28 @@ test('the voice library keeps provider, model, language and a consent note', () 
   assert.throws(() => saveVoice({ name: 'my-voice', provider: 'kokoro', language: 'en', sample: 'me.wav' }, env), /consent note/);
   saveVoice({ name: 'my-voice', provider: 'kokoro', language: 'en', sample: 'me.wav', consent: 'Recorded by Asha, written consent Dec 31 2026' }, env);
   assert.deepEqual(listVoices(env).map((x) => x.name).sort(), ['my-voice', 'narrator']);
+});
+
+test('a cloud voice needs the notice agreed and the person\'s own key before any call', async () => {
+  const env = { MONSTER_HOME: tempDir() };
+  assert.doesNotThrow(() => checkCloudVoice('kokoro', env), 'local voices need nothing');
+  assert.throws(() => checkCloudVoice('openai', env), /sent to OpenAI[\s\S]*monster voices cloud openai/);
+  // speak() stops before any audio is made or any text leaves the computer.
+  await assert.rejects(speak('Hello', { provider: 'openai', voice: '', language: 'en' }, { env }), /monster voices cloud openai/);
+  agree('openai', env);
+  assert.throws(() => checkCloudVoice('openai', env), /MONSTER_OPENAI_API_KEY/);
+  assert.doesNotThrow(() => checkCloudVoice('openai', { ...env, MONSTER_OPENAI_API_KEY: 'k' }));
+});
+
+test('monster voices cloud shows the notice, asks, and can be turned off', async () => {
+  const env = { MONSTER_HOME: tempDir() };
+  const lines = [];
+  const log = (l) => lines.push(l);
+  assert.equal(await voices([null, 'cloud', 'openai'], {}, { env, log, ask: async () => false }), false);
+  assert.ok(lines.join('\n').includes(notice('openai')));
+  assert.equal(readAgreements(env).openai, undefined);
+  assert.equal(await voices([null, 'cloud', 'openai'], {}, { env, log, ask: async () => true }), true);
+  assert.ok(readAgreements(env).openai.agreedAt);
+  await voices([null, 'cloud', 'openai'], { off: true }, { env, log });
+  assert.equal(readAgreements(env).openai, undefined);
 });

@@ -24,3 +24,13 @@ Give scenes `"narration"` and `"duration": "fit-to-narration"`, and each scene l
 ## Optional: Indic Parler-TTS
 
 `monster voices install indic-parler` adds a second Hindi voice that also speaks 20 more Indian languages (about 4.3 GB). Its model needs a Hugging Face account that has accepted the model's terms, and a read token in `HF_TOKEN`.
+
+## Cloud voice (optional)
+
+monster-skill works with no cloud service. If you want OpenAI's voice instead, use your own key:
+
+1. Put your key in the `MONSTER_OPENAI_API_KEY` variable (from https://platform.openai.com/api-keys). No key ships with monster-skill.
+2. Run `monster voices cloud openai`. It says what is sent where and asks before anything is allowed.
+3. Use it in a spec: `"narrator": { "provider": "openai", "voice": "coral" }`.
+
+Each narration's text goes to OpenAI and their terms and charges apply to your account. Spoken lines are cached, so an unchanged line is sent once. Word timings for captions are worked out on your computer. `monster voices cloud openai --off` turns it off again.

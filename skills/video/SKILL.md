@@ -13,7 +13,7 @@ The repo root is two folders above this file (this file sits in `skills/video/`)
 
 Works now: text, shapes, charts, images, video clips, simple 3D shapes, animations, transitions, every aspect ratio, MP4/WebM/GIF, cover images, narration in English and Hindi with word-by-word captions and .srt/.vtt files, music that dips under the voice, 15 named styles, map routes between real cities, a brand kit and saved custom styles.
 
-Voices are local. Kokoro speaks English and Hindi (about 860 MB with its packages). The first time a video needs a voice that `monster voices providers` doesn't show as installed, tell the user the size and ask before you run `monster voices install <name> --yes`. Never send a script to a cloud voice service unless the user set one up with their own key and agreed.
+Voices are local. Kokoro speaks English and Hindi (about 860 MB with its packages). The first time a video needs a voice that `monster voices providers` doesn't show as installed, tell the user the size and ask before you run `monster voices install <name> --yes`. Never send a script to a cloud voice service unless the user asks for one: then show them the notice from `monster voices cloud openai`, and only after their yes run it (it asks) and use `"narrator": { "provider": "openai", "voice": "coral" }`. They put their own key in `MONSTER_OPENAI_API_KEY`; never ask them to paste the key to you.
 
 ## Styles and brand
 

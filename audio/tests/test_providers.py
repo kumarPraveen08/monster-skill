@@ -48,3 +48,89 @@ def test_unknown_provider_raises():
         assert "known:" in str(err)
     else:
         raise AssertionError("expected ProviderError")
+
+
+def _fake_openai(status=200, seconds=1.5):
+    import http.server
+    import math
+    import struct
+    import threading
+
+    seen = {}
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):  # noqa: N802
+            seen["auth"] = self.headers.get("Authorization")
+            seen["body"] = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            seen["path"] = self.path
+            if status != 200:
+                self.send_response(status)
+                self.end_headers()
+                self.wfile.write(b'{"error":"no"}')
+                return
+            n = int(24000 * seconds)
+
+            def sample(i):
+                return int(8000 * math.sin(2 * math.pi * 220 * i / 24000)) if 2400 < i < n - 2400 else 0
+
+            pcm = b"".join(struct.pack("<h", sample(i)) for i in range(n))
+            self.send_response(200)
+            self.send_header("Content-Type", "audio/pcm")
+            self.end_headers()
+            self.wfile.write(pcm)
+
+        def log_message(self, *args):
+            pass
+
+    server = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server, seen
+
+
+def test_openai_voice_needs_the_key(tmp_path, monkeypatch):
+    monkeypatch.delenv("MONSTER_OPENAI_API_KEY", raising=False)
+    try:
+        get_provider("openai").speak("Hello there", "", "en", tmp_path / "o.wav")
+    except ProviderError as err:
+        assert "MONSTER_OPENAI_API_KEY" in str(err)
+    else:
+        raise AssertionError("expected a missing-key error")
+
+
+def test_openai_voice_sends_the_text_and_aligns_words(tmp_path, monkeypatch):
+    server, seen = _fake_openai()
+    monkeypatch.setenv("MONSTER_OPENAI_API_KEY", "test-key")
+    monkeypatch.setenv("MONSTER_OPENAI_BASE_URL", f"http://127.0.0.1:{server.server_port}")
+    speech = get_provider("openai").speak("Hello there, friend.", "", "en", tmp_path / "o.wav")
+    server.shutdown()
+    assert seen["path"] == "/audio/speech"
+    assert seen["auth"] == "Bearer test-key"
+    assert seen["body"]["input"] == "Hello there, friend." and seen["body"]["response_format"] == "pcm"
+    assert abs(speech.duration - 1.5) < 0.01
+    assert [w.text for w in speech.words] == ["Hello", "there,", "friend."]
+    with wave.open(speech.wav) as w:
+        assert w.getframerate() == 24000
+
+
+def test_openai_voice_explains_a_refused_key(tmp_path, monkeypatch):
+    server, _ = _fake_openai(status=401)
+    monkeypatch.setenv("MONSTER_OPENAI_API_KEY", "bad")
+    monkeypatch.setenv("MONSTER_OPENAI_BASE_URL", f"http://127.0.0.1:{server.server_port}")
+    try:
+        get_provider("openai").speak("Hello", "", "en", tmp_path / "o.wav")
+    except ProviderError as err:
+        assert "refused" in str(err)
+    else:
+        raise AssertionError("expected a refused-key error")
+    finally:
+        server.shutdown()
+
+
+def test_openai_base_url_must_be_https(monkeypatch):
+    monkeypatch.setenv("MONSTER_OPENAI_BASE_URL", "http://example.com")
+    try:
+        get_provider("openai").base_url()
+    except ProviderError:
+        pass
+    else:
+        raise AssertionError("expected an https error")

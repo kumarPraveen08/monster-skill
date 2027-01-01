@@ -129,6 +129,73 @@ class ToneProvider(Provider):
         )
 
 
+class OpenAIProvider(Provider):
+    """An optional cloud voice. It runs only with the user's own OpenAI key in
+    MONSTER_OPENAI_API_KEY; monster asks before the first call (see monster voices cloud).
+    The text is sent to OpenAI; the audio comes back as raw PCM and words are aligned here.
+    """
+
+    name = "openai"
+    languages = ("*",)
+    key_variable = "MONSTER_OPENAI_API_KEY"
+    model = "gpt-4o-mini-tts"
+    rate = 24000
+
+    def model_info(self) -> dict:
+        return {"name": self.name, "model": self.model, "download_bytes": 0, "license": "OpenAI terms"}
+
+    @staticmethod
+    def base_url() -> str:
+        url = os.environ.get("MONSTER_OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+        # Tests point this at a local server; anything else must be https.
+        if not (url.startswith("https://") or url.startswith(("http://127.0.0.1:", "http://localhost:"))):
+            raise ProviderError("MONSTER_OPENAI_BASE_URL must be an https address")
+        return url
+
+    def speak(self, text: str, voice: str, language: str, out_wav: Path) -> Speech:
+        import json  # noqa: PLC0415
+        import urllib.error  # noqa: PLC0415
+        import urllib.request  # noqa: PLC0415
+
+        key = os.environ.get(self.key_variable, "").strip()
+        if not key:
+            raise ProviderError(f"The openai voice needs your own OpenAI key in {self.key_variable}.")
+        if not split_words(text):
+            raise ProviderError("There is no text to speak.")
+        voice = voice or "coral"
+        payload = {"model": self.model, "voice": voice, "input": text, "response_format": "pcm"}
+        body = json.dumps(payload).encode()
+        req = urllib.request.Request(
+            f"{self.base_url()}/audio/speech",
+            data=body,
+            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp:  # noqa: S310 - https or local test server
+                pcm = resp.read()
+        except urllib.error.HTTPError as err:
+            detail = err.read().decode("utf-8", "replace")[:300]
+            if err.code == 401:
+                raise ProviderError(f"OpenAI refused the key in {self.key_variable} (401).") from err
+            raise ProviderError(f"OpenAI answered {err.code}: {detail}") from err
+        except urllib.error.URLError as err:
+            raise ProviderError(f"Couldn't reach OpenAI: {err.reason}") from err
+        if len(pcm) < 2:
+            raise ProviderError("OpenAI sent back no audio.")
+        out_wav.parent.mkdir(parents=True, exist_ok=True)
+        with wave.open(str(out_wav), "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(self.rate)
+            w.writeframes(pcm[: len(pcm) // 2 * 2])
+        from monster_audio.align import align_file  # noqa: PLC0415
+
+        words = [Word(t, a, b) for t, a, b in align_file(text, out_wav)]
+        duration = round(len(pcm) // 2 / self.rate, 3)
+        return Speech(str(out_wav), self.rate, duration, words, self.name, self.model, voice, language)
+
+
 def models_dir() -> Path:
     home = Path(os.environ.get("MONSTER_HOME", Path.home() / ".monster-skill"))
     return home / "models"
@@ -287,7 +354,7 @@ def fetch(name: str) -> list[str]:
 
 
 PROVIDERS: dict[str, type[Provider]] = {
-    p.name: p for p in (ToneProvider, KokoroProvider, IndicParlerProvider)
+    p.name: p for p in (ToneProvider, KokoroProvider, IndicParlerProvider, OpenAIProvider)
 }
 
 
